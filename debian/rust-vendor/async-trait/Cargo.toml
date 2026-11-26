@@ -1,0 +1,53 @@
+[dependencies.proc-macro2]
+version = "1.0.74"
+
+[dependencies.quote]
+version = "1.0.35"
+
+[dependencies.syn]
+default-features = false
+features = ["clone-impls", "full", "parsing", "printing", "proc-macro", "visit-mut"]
+version = "3"
+
+[dev-dependencies.futures]
+version = "0.3.30"
+
+[dev-dependencies.rustversion]
+version = "1.0.13"
+
+[dev-dependencies.tracing]
+version = "0.1.40"
+
+[dev-dependencies.tracing-attributes]
+version = "0.1.27"
+
+[dev-dependencies.trybuild]
+features = ["diff"]
+version = "1.0.108"
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["David Tolnay <dtolnay@gmail.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["asynchronous", "no-std"]
+description = "Type erasure for async trait methods"
+documentation = "https://docs.rs/async-trait"
+edition = "2021"
+exclude = ["build.rs"]
+keywords = ["async"]
+license = "MIT OR Apache-2.0"
+name = "async-trait"
+readme = "README.md"
+repository = "https://github.com/dtolnay/async-trait"
+rust-version = "1.71"
+version = "0.1.92"
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--generate-link-to-definition", "--generate-macro-expansion", "--extern-html-root-url=core=https://doc.rust-lang.org", "--extern-html-root-url=alloc=https://doc.rust-lang.org", "--extern-html-root-url=std=https://doc.rust-lang.org", "--extern-html-root-url=proc_macro=https://doc.rust-lang.org"]
+targets = ["x86_64-unknown-linux-gnu"]

@@ -1,0 +1,52 @@
+[dependencies.proc-macro2]
+version = "1.0.81"
+
+[dependencies.quote]
+version = "1.0.36"
+
+[dependencies.serde]
+features = ["derive"]
+version = "1.0.200"
+
+[dependencies.syn]
+features = ["extra-traits", "full"]
+version = "3.0"
+
+[dependencies.winnow]
+version = "1.0"
+
+[dev-dependencies]
+
+[features]
+default = []
+gvariant = []
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust.unexpected_cfgs]
+check-cfg = ["cfg(tokio_unstable)"]
+level = "warn"
+priority = 0
+
+[package]
+authors = ["Zeeshan Ali Khan <zeeshanak@gnome.org>", "turbocooler <turbocooler@cocaine.ninja>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["data-structures", "encoding", "parsing"]
+description = "Various utilities used internally by the zvariant crate."
+edition = "2024"
+keywords = ["D-Bus", "DBus", "IPC", "GVariant"]
+license = "MIT"
+name = "zvariant_utils"
+readme = "README.md"
+repository = "https://github.com/z-galaxy/zbus/"
+rust-version = "1.87"
+version = "4.2.0"
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-gnu", "x86_64-apple-darwin", "x86_64-unknown-freebsd", "x86_64-unknown-netbsd", "aarch64-linux-android"]

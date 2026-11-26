@@ -1,0 +1,55 @@
+[dependencies.ipnetwork]
+optional = true
+version = "0.20.0"
+
+[dependencies.pnet_base]
+default-features = false
+version = "0.35.0"
+
+[dependencies.pnet_datalink]
+default-features = false
+optional = true
+version = "0.35.0"
+
+[dependencies.pnet_packet]
+default-features = false
+version = "0.35.0"
+
+[dependencies.pnet_sys]
+default-features = false
+optional = true
+version = "0.35.0"
+
+[dependencies.pnet_transport]
+default-features = false
+optional = true
+version = "0.35.0"
+
+[dev-dependencies.time]
+version = "0.3.23"
+
+[features]
+appveyor = []
+benchmark = []
+default = ["std"]
+netmap = ["pnet_datalink/netmap_sys", "pnet_datalink/netmap"]
+pcap = ["pnet_datalink/pcap"]
+serde = ["pnet_base/serde", "pnet_datalink?/serde"]
+std = ["pnet_base/std", "pnet_sys", "pnet_datalink", "pnet_transport", "ipnetwork"]
+travis = []
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Robert Clipsham <robert@octarineparrot.com>"]
+categories = ["network-programming", "parser-implementations"]
+description = "Cross-platform, low level networking using the Rust programming language."
+edition = "2021"
+homepage = "https://github.com/libpnet/libpnet"
+keywords = ["networking", "transport", "datalink", "packet", "protocol"]
+license = "MIT OR Apache-2.0"
+name = "pnet"
+readme = "README.md"
+repository = "https://github.com/libpnet/libpnet"
+version = "0.35.0"

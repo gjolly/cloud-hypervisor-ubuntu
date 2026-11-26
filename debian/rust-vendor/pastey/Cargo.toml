@@ -1,0 +1,30 @@
+[lib]
+path = "src/lib.rs"
+
+[lints.rust.unexpected_cfgs]
+check-cfg = ["cfg(coverage_nightly)"]
+level = "warn"
+priority = 0
+
+[package]
+authors = ["Aditya Kumar <git@adityais.dev>", "David Tolnay <dtolnay@gmail.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["development-tools", "no-std", "no-std::no-alloc"]
+description = "Macros for all your token pasting needs. Successor of paste."
+edition = "2018"
+include = ["CHANGELOG.md", "LICENSE-APACHE", "LICENSE-MIT", "README.md", "Cargo.toml", "src/**/*.rs"]
+keywords = ["macros"]
+license = "MIT OR Apache-2.0"
+name = "pastey"
+readme = "README.md"
+repository = "https://github.com/as1100k/pastey"
+rust-version = "1.54"
+version = "0.2.3"
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--generate-link-to-definition"]
+targets = ["x86_64-unknown-linux-gnu"]

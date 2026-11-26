@@ -1,0 +1,3 @@
+# cargo vendor-filterer rewrites the Cargo.toml and keeps the original file as
+# Cargo.toml.orig. This is misidentified as a patch failure file by lintian.
+cloud-hypervisor source: debian-adds-patch-failure-file [debian/rust-vendor/*/Cargo.toml.orig]

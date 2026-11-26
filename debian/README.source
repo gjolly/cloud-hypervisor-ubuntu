@@ -1,0 +1,54 @@
+Vendored Rust dependencies
+=========================
+
+Cloud Hypervisor's Rust dependencies are shipped in debian/rust-vendor as
+part of the Debian tarball. Package builds use these sources offline,
+without fetching crates or modifying the upstream orig tarball.
+
+Regenerating vendored dependencies
+---------------------------------
+
+From the packaged source tree at the desired upstream release, with
+cargo-vendor-filterer and Python 3 installed and network access available:
+
+    debian/rules vendor
+
+This replaces debian/rust-vendor and removes .cargo/config.toml's source
+override before fetching dependencies. The package build recreates that
+configuration from debian/cargo-config.toml.
+
+Vendoring retains normal and build dependencies of cloud-hypervisor for the
+GNU/Linux targets used by amd64, arm64 and riscv64. Each target uses its
+per-architecture CARGO_FEATURE_LIST value from debian/rules. The helper
+debian/vendor-dependencies.py merges the three selections, working around
+multi-platform dependency-kind filtering in cargo-vendor-filterer 0.5.18.
+Upstream Rust tests are not run during package builds; autopkgtest uses the
+installed binaries to boot a kernel instead.
+
+Dependencies outside this selection remain as minimal stub crates where
+needed for offline Cargo resolution of the workspace and lockfile. Their
+upstream source payload is not shipped.
+
+Generating debian/copyright
+--------------------------
+
+The debian/copyright file is generated from the vendored crates metadata
+using:
+
+    debian/gen-copyright.py > debian/copyright
+
+This script parses each debian/rust-vendor/<crate>/Cargo.toml for license and
+author information and produces a DEP-5 machine-readable copyright file.
+Copyright notices are collected from license texts and source-file headers,
+with Cargo authors retained where they are not already represented. It also
+includes per-file overrides for cases where individual source files carry a
+different license than the crate-level Cargo.toml declares (e.g. auto-generated
+bindings with BSD headers).
+
+After regenerating vendored dependencies, always re-run the script and review
+the diff to catch any new or changed licenses.
+
+Run `lrc --spdx` to compare the result with licensecheck, reviewing compound
+license expressions and individual license texts manually. Build caches such
+as debian/cargo_home are not part of the vendored source and can produce
+unrelated findings when scanning an unclean working tree.

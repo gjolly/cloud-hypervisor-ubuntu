@@ -1,0 +1,19 @@
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["garypen <garypen@gmail.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["concurrency"]
+description = "minimal mutex"
+edition = "2021"
+keywords = ["mutex", "spinlock"]
+license = "Apache-2.0"
+name = "mintex"
+readme = "README.md"
+repository = "https://github.com/garypen/mintex"
+version = "0.1.4"

@@ -1,0 +1,14 @@
+[dev-dependencies.test-strategy]
+version = "0.2"
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+description = "Utilities for working with uninitialized arrays"
+edition = "2018"
+license = "MIT OR Apache-2.0"
+name = "unarray"
+readme = "README.md"
+repository = "https://github.com/cameron1024/unarray"
+version = "0.1.4"

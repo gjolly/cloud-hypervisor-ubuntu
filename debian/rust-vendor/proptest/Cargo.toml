@@ -1,0 +1,102 @@
+[dependencies.bit-set]
+optional = true
+version = "0.8.0"
+
+[dependencies.bit-vec]
+optional = true
+version = "0.8.0"
+
+[dependencies.bitflags]
+version = "2.10"
+
+[dependencies.num-traits]
+default-features = false
+version = "0.2.15"
+
+[dependencies.proptest-macro]
+optional = true
+version = "0.5.0"
+
+[dependencies.rand]
+default-features = false
+features = ["alloc"]
+version = "0.9"
+
+[dependencies.rand_chacha]
+default-features = false
+version = "0.9"
+
+[dependencies.rand_xorshift]
+version = "0.4"
+
+[dependencies.regex-syntax]
+optional = true
+version = "0.8"
+
+[dependencies.rusty-fork]
+default-features = false
+optional = true
+version = "0.3.0"
+
+[dependencies.tempfile]
+optional = true
+version = "3.0"
+
+[dependencies.unarray]
+version = "0.1.4"
+
+[dependencies.x86]
+optional = true
+version = "0.52.0"
+
+[dev-dependencies.regex]
+version = "1.0"
+
+[dev-dependencies.trybuild]
+version = "=1.0.115"
+
+[features]
+alloc = []
+atomic64bit = []
+attr-macro = ["proptest-macro"]
+bit-set = ["dep:bit-set", "dep:bit-vec"]
+default = ["std", "fork", "timeout", "bit-set"]
+default-code-coverage = ["std", "fork", "timeout", "bit-set"]
+f16 = []
+fork = ["std", "rusty-fork", "tempfile"]
+handle-panics = ["std"]
+hardware-rng = ["x86"]
+no_std = ["num-traits/libm"]
+std = ["rand/std", "rand/os_rng", "regex-syntax", "num-traits/std"]
+timeout = ["fork", "rusty-fork/timeout"]
+unstable = ["f16"]
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Jason Lingle"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["development-tools::testing"]
+description = """
+Hypothesis-like property-based testing and shrinking.
+"""
+documentation = "https://docs.rs/proptest/latest/proptest/"
+edition = "2021"
+exclude = ["/gen-*.sh", "/readme-*.md"]
+homepage = "https://proptest-rs.github.io/proptest/proptest/index.html"
+keywords = ["property", "testing", "quickcheck", "fuzz", "hypothesis"]
+license = "MIT OR Apache-2.0"
+name = "proptest"
+readme = "README.md"
+repository = "https://github.com/proptest-rs/proptest"
+rust-version = "1.85"
+version = "1.11.0"
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

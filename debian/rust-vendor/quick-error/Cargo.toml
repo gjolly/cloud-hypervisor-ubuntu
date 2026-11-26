@@ -1,0 +1,16 @@
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Paul Colomiets <paul@colomiets.name>", "Colin Kiegel <kiegel@gmx.de>"]
+categories = ["rust-patterns"]
+description = """
+    A macro which makes error types pleasant to write.
+"""
+documentation = "http://docs.rs/quick-error"
+homepage = "http://github.com/tailhook/quick-error"
+keywords = ["macro", "error", "type", "enum"]
+license = "MIT/Apache-2.0"
+name = "quick-error"
+repository = "http://github.com/tailhook/quick-error"
+version = "1.2.3"

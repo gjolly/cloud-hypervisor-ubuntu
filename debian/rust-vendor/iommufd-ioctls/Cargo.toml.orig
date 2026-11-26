@@ -1,0 +1,17 @@
+[package]
+name = "iommufd-ioctls"
+version = "0.3.1"
+authors = ["The Cloud Hypervisor Authors"]
+license = "Apache-2.0"
+description = "Safe wrappers over IOMMUFD uAPIs"
+repository = "https://github.com/cloud-hypervisor/iommufd"
+readme = "README.md"
+edition = "2024"
+keywords = ["iommufd"]
+
+[dependencies]
+iommufd-bindings = { version = "0.2.0", path = "../iommufd-bindings" }
+libc = "0.2.39"
+log = "0.4"
+thiserror = "2.0.17"
+vmm-sys-util = { version = "0.15.0" }

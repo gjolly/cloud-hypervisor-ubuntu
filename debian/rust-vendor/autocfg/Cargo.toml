@@ -1,0 +1,21 @@
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Josh Stone <cuviper@gmail.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["development-tools::build-utils"]
+description = "Automatic cfg for Rust compiler features"
+documentation = "https://docs.rs/autocfg/"
+exclude = ["/.github/**"]
+keywords = ["rustc", "build", "autoconf"]
+license = "Apache-2.0 OR MIT"
+name = "autocfg"
+readme = "README.md"
+repository = "https://github.com/cuviper/autocfg"
+rust-version = "1.0"
+version = "1.5.1"

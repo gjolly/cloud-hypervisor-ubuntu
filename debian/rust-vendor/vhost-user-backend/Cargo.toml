@@ -1,0 +1,80 @@
+[dependencies.libc]
+version = "0.2.39"
+
+[dependencies.log]
+version = "0.4.17"
+
+[dependencies.userfaultfd]
+optional = true
+version = "0.9.0"
+
+[dependencies.vhost]
+features = ["vhost-user-backend"]
+version = "0.17.0"
+
+[dependencies.virtio-bindings]
+version = "0.2.7"
+
+[dependencies.virtio-queue]
+version = "0.18.0"
+
+[dependencies.vm-memory]
+features = ["backend-mmap", "backend-atomic", "backend-bitmap"]
+version = "0.18.0"
+
+[dependencies.vmm-sys-util]
+version = "0.15.0"
+
+[dev-dependencies.nix]
+features = ["fs"]
+version = "0.30"
+
+[dev-dependencies.tempfile]
+version = "3.2.0"
+
+[dev-dependencies.uuid]
+features = ["v4"]
+version = "1.8.0"
+
+[dev-dependencies.vhost]
+features = ["test-utils", "vhost-user-frontend", "vhost-user-backend"]
+version = "0.17.0"
+
+[dev-dependencies.vm-memory]
+features = ["backend-mmap", "backend-atomic"]
+version = "0.18.0"
+
+[features]
+postcopy = ["vhost/postcopy", "userfaultfd"]
+xen = ["vm-memory/xen", "vhost/xen"]
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust.unexpected_cfgs]
+check-cfg = ["cfg(RUSTDOC_disable_feature_compat_errors)"]
+level = "warn"
+priority = 0
+
+[package]
+authors = ["The Cloud Hypervisor Authors"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+description = "A framework to build vhost-user backend service daemon"
+edition = "2021"
+keywords = ["vhost-user", "virtio"]
+license = "Apache-2.0"
+name = "vhost-user-backend"
+readme = "README.md"
+repository = "https://github.com/rust-vmm/vhost"
+version = "0.23.0"
+
+[package.metadata.cargo-all-features]
+skip_feature_sets = [["xen", "postcopy"]]
+
+[package.metadata.docs.rs]
+all-features = true
+rustc-args = ["--cfg RUSTDOC_disable_feature_compat_errors"]

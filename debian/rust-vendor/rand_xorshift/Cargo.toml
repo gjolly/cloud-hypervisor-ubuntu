@@ -1,0 +1,39 @@
+[dependencies.rand_core]
+version = "0.9.0"
+
+[dependencies.serde]
+default-features = false
+features = ["derive"]
+optional = true
+version = "1.0.118"
+
+[dev-dependencies.bincode]
+version = "1"
+
+[features]
+serde = ["dep:serde"]
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["The Rand Project Developers", "The Rust Project Developers"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["algorithms", "no-std"]
+description = """
+Xorshift random number generator
+"""
+documentation = "https://docs.rs/rand_xorshift"
+edition = "2021"
+homepage = "https://rust-random.github.io/book"
+keywords = ["random", "rng", "xorshift"]
+license = "MIT OR Apache-2.0"
+name = "rand_xorshift"
+readme = "README.md"
+repository = "https://github.com/rust-random/rngs"
+rust-version = "1.63"
+version = "0.4.0"

@@ -1,0 +1,58 @@
+[dependencies.arbitrary]
+features = ["derive"]
+optional = true
+version = "1.0"
+
+[dependencies.quickcheck]
+default-features = false
+features = []
+optional = true
+version = "1.0.3"
+
+[dev-dependencies.crc32fast]
+version = "1.3.2"
+
+[dev-dependencies.memoffset]
+version = "0.9.1"
+
+[dev-dependencies.quickcheck]
+default-features = false
+features = []
+version = "1.0.3"
+
+[features]
+ZLIB_DEBUG = []
+__internal-api = []
+__internal-fuzz = ["arbitrary"]
+__internal-fuzz-disable-checksum = []
+__internal-test = ["quickcheck"]
+avx512 = ["vpclmulqdq"]
+c-allocator = []
+default = ["std", "c-allocator"]
+lsx = []
+rust-allocator = []
+std = ["rust-allocator"]
+vpclmulqdq = []
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[package]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+description = "A memory-safe zlib implementation written in rust"
+edition = "2021"
+homepage = "https://github.com/trifectatechfoundation/zlib-rs"
+license = "Zlib"
+name = "zlib-rs"
+publish = true
+readme = "README.md"
+repository = "https://github.com/trifectatechfoundation/zlib-rs"
+rust-version = "1.75"
+version = "0.6.8"

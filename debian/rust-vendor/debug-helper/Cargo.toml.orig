@@ -1,0 +1,15 @@
+[package]
+name = "debug-helper"
+version = "0.3.14"
+authors = ["Magic Len <len@magiclen.org>"]
+edition = "2021"
+rust-version = "1.56"
+repository = "https://github.com/magiclen/debug-helper"
+homepage = "https://magiclen.org/debug-helper"
+keywords = ["debug", "macro", "declarative", "format", "trait"]
+categories = ["no-std", "development-tools::debugging"]
+description= "This crate provides declarative macros to help you implement the `Debug` trait manually."
+license = "MIT"
+include = ["src/**/*", "Cargo.toml", "README.md", "LICENSE"]
+
+[dependencies]

@@ -1,0 +1,16 @@
+[badges.travis-ci]
+repository = "tov/thousands-rs"
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Jesse A. Tov <jesse.tov@gmail.com>"]
+categories = ["value-formatting"]
+description = "Adds digit separators to numbers, configurably."
+keywords = ["numbers", "formatting", "separators", "commas"]
+license = "MIT/Apache-2.0"
+name = "thousands"
+readme = "README.md"
+repository = "https://github.com/tov/thousands-rs"
+version = "0.2.0"

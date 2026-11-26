@@ -1,0 +1,35 @@
+[dependencies.spin]
+default-features = false
+features = ["once"]
+optional = true
+version = "0.9.8"
+
+[dev-dependencies.doc-comment]
+version = "0.3.1"
+
+[dev-dependencies.trybuild]
+version = "1"
+
+[features]
+spin_no_std = ["spin"]
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Marvin Löbel <loebel.marvin@gmail.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+categories = ["no-std", "rust-patterns", "memory-management"]
+description = "A macro for declaring lazily evaluated statics in Rust."
+documentation = "https://docs.rs/lazy_static"
+exclude = [".github"]
+keywords = ["macro", "lazy", "static"]
+license = "MIT OR Apache-2.0"
+name = "lazy_static"
+readme = "README.md"
+repository = "https://github.com/rust-lang-nursery/lazy-static.rs"
+version = "1.5.1"

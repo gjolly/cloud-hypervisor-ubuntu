@@ -1,0 +1,4 @@
+Tests: boot-kernel
+Depends: @, linux-headers-generic
+Restrictions: allow-stderr, needs-root, isolation-machine, skippable
+Architecture: amd64 arm64 riscv64

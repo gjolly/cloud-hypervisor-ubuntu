@@ -1,0 +1,34 @@
+[dependencies.no-std-net]
+default-features = false
+version = "0.6.0"
+
+[dependencies.serde]
+default-features = false
+optional = true
+version = "1.0.171"
+
+[dev-dependencies.serde_test]
+version = "1.0.171"
+
+[features]
+default = ["std"]
+std = ["no-std-net/std"]
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Robert Clipsham <robert@octarineparrot.com>", "Linus Färnstrand <faern@faern.net>"]
+categories = ["network-programming"]
+description = "Fundamental base types and code used by pnet."
+edition = "2021"
+homepage = "https://github.com/libpnet/libpnet"
+keywords = ["networking", "ethernet"]
+license = "MIT OR Apache-2.0"
+name = "pnet_base"
+readme = "README.md"
+repository = "https://github.com/libpnet/libpnet"
+version = "0.35.0"
+
+[package.metadata.docs.rs]
+features = ["serde"]

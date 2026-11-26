@@ -1,0 +1,49 @@
+[dependencies.backtrace]
+version = "0.3.63"
+
+[dependencies.lazy_static]
+version = "1.4"
+
+[dependencies.mintex]
+version = "0.1.2"
+
+[dependencies.parking_lot]
+version = "0.12"
+
+[dependencies.rustc-hash]
+version = "1.1"
+
+[dependencies.serde]
+features = ["derive"]
+version = "1.0"
+
+[dependencies.serde_json]
+version = "1.0"
+
+[dependencies.thousands]
+version = "0.2"
+
+[dev-dependencies.serial_test]
+version = "0.5"
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Nicholas Nethercote <n.nethercote@gmail.com>"]
+categories = ["development-tools::profiling"]
+description = "A library for heap profiling and ad hoc profiling with DHAT."
+edition = "2021"
+homepage = "https://github.com/nnethercote/dhat-rs"
+keywords = ["profiling"]
+license = "MIT OR Apache-2.0"
+name = "dhat"
+readme = "README.md"
+repository = "https://github.com/nnethercote/dhat-rs"
+version = "0.3.3"
+
+[profile.bench]
+debug = 1
+
+[profile.release]
+debug = 1

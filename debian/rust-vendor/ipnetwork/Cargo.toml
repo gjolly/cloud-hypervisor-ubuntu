@@ -1,0 +1,42 @@
+[badges.maintenance]
+status = "passively-maintained"
+
+[badges.travis-ci]
+repository = "achanda/ipnetwork"
+
+[dependencies.schemars]
+optional = true
+version = "0.8.10"
+
+[dependencies.serde]
+optional = true
+version = "1"
+
+[dev-dependencies.criterion]
+features = ["html_reports"]
+version = "0.3.4"
+
+[dev-dependencies.does-it-json]
+version = "0.0.3"
+
+[dev-dependencies.serde_json]
+version = "1.0"
+
+[features]
+default = ["serde"]
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Abhishek Chanda <abhishek.becs@gmail.com>", "Linus Färnstrand <faern@faern.net>"]
+categories = ["network-programming", "parser-implementations"]
+description = "A library to work with IP CIDRs in Rust"
+edition = "2021"
+keywords = ["network", "ip", "address", "cidr"]
+license = "MIT OR Apache-2.0"
+name = "ipnetwork"
+readme = "README.md"
+repository = "https://github.com/achanda/ipnetwork"
+resolver = "2"
+version = "0.20.0"

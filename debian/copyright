@@ -1,0 +1,1679 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: cloud-hypervisor
+Upstream-Contact: https://github.com/cloud-hypervisor/cloud-hypervisor
+Source: https://github.com/cloud-hypervisor/cloud-hypervisor
+
+Files: *
+Copyright: Cloud Hypervisor Authors
+License: Apache-2.0 AND BSD-3-Clause
+
+Files: *.md
+Copyright: Cloud Hypervisor Authors
+License: CC-BY-4.0
+
+Files: scripts/* test_data/* *.toml .git* .editorconfig fuzz/Cargo.lock fuzz/.gitignore vmm/src/api/openapi/cloud-hypervisor.yaml CODEOWNERS Cargo.lock
+Copyright: Cloud Hypervisor Authors
+License: Apache-2.0
+
+Files: debian/*
+Copyright: 2026 Canonical Ltd.
+License: Apache-2.0
+
+Files: debian/rust-vendor/unicode-ident/*
+Copyright: 1991-2023 Unicode, Inc
+           David Tolnay <dtolnay@gmail.com>
+License: (MIT OR Apache-2.0) AND Unicode-3.0
+
+Files: debian/rust-vendor/managed/*
+Copyright: whitequark <whitequark@whitequark.org>
+License: 0BSD
+
+Files: debian/rust-vendor/adler2/*
+Copyright: Jonas Schievink <jonasschievink@gmail.com>
+           oyvindln <oyvindln@users.noreply.github.com>
+License: 0BSD OR Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/acpi_tables/*
+Copyright: 2019 Intel Corporation
+           2023 Rivos, Inc
+           The Cloud Hypervisor Authors
+License: Apache-2.0
+
+Files: debian/rust-vendor/iommufd-bindings/*
+ debian/rust-vendor/iommufd-ioctls/*
+Copyright: 2025 Crusoe Energy Systems LLC
+           The Cloud Hypervisor Authors
+License: Apache-2.0
+
+Files: debian/rust-vendor/kvm-bindings/*
+Copyright: 2019-2020, 2024 Amazon.com, Inc. or its affiliates
+           2024 Institute of Software, CAS
+           Amazon firecracker team <firecracker-devel@amazon.com>
+License: Apache-2.0
+
+Files: debian/rust-vendor/micro_http/*
+Copyright: 2019 Alibaba Cloud
+           2018, 2020 Amazon.com, Inc. or its affiliates
+           2019 Intel Corporation
+           Amazon Firecracker team <firecracker-devel@amazon.com>
+License: Apache-2.0
+
+Files: debian/rust-vendor/mintex/*
+Copyright: garypen <garypen@gmail.com>
+License: Apache-2.0
+
+Files: debian/rust-vendor/open-enum/* debian/rust-vendor/open-enum-derive/*
+Copyright: 2026 Alyssa Haroldsen
+           2022 Google LLC
+           2023 Microsoft Corporation
+License: Apache-2.0
+
+Files: debian/rust-vendor/vfio_user/*
+Copyright: 2021, 2023 Intel Corporation
+           2017-2018 The ChromiumOS Authors
+           The Cloud Hypervisor Authors
+License: Apache-2.0
+
+Files: debian/rust-vendor/vhost-user-backend/*
+Copyright: The Cloud Hypervisor Authors
+License: Apache-2.0
+
+Files: debian/rust-vendor/linux-loader/*
+Copyright: 2001-present by Serge Lamikhov-Center
+           2018, 2020 Amazon.com, Inc. or its affiliates
+           2024 Institute of Software, CAS
+           2019 Intel Corporation
+           2020 Oracle and/or its affiliates
+           2017 The Chromium OS Authors
+           The rust-vmm maintainers
+           rust-vmm AWS maintainers <rust-vmm-maintainers@amazon.com>
+           Cathy Zhang <cathy.zhang@intel.com>
+License: Apache-2.0 AND BSD-3-Clause
+
+Files: debian/rust-vendor/virtio-queue/*
+Copyright: 2020-2021 Alibaba Cloud
+           2018, 2020-2022 Amazon.com, Inc. or its affiliates
+           2019 Intel Corporation
+           2024 Red Hat, Inc
+           2017, 2019 The Chromium OS Authors
+License: Apache-2.0 AND BSD-3-Clause
+
+Files: debian/rust-vendor/ring/*
+Copyright: 2022 ARM Inc
+           2015-2025 Brian Smith
+           2015, 2020 CloudFlare Ltd
+           2015 CloudFlare, Inc
+           2016 David Judd
+           2014-2016, 2019 Google Inc
+           2014 Intel Corporation
+           2015 Intel Inc
+           2002 Oracle and/or its affiliates
+           2016 Simon Sapin
+           2014-2015, 2020, 2023-2024 The BoringSSL Authors
+           2015 The Chromium Authors
+           2009 The Go Authors
+           1995-2020 The OpenSSL Project Authors
+           2018 Trent Clarke
+           2015-2020 the fiat-crypto authors (see the AUTHORS file)
+License: Apache-2.0 AND ISC
+
+Files: debian/rust-vendor/linux-raw-sys/*
+Copyright: Dan Gohman <dev@sunfishcode.online>
+License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
+
+Files: debian/rust-vendor/rustix/*
+Copyright: Dan Gohman <dev@sunfishcode.online>
+           Jakub Konka <kubkon@jakubkonka.com>
+License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
+
+Files: debian/rust-vendor/wasi/*
+Copyright: The Cranelift Project Developers
+License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
+
+Files: debian/rust-vendor/wasip2/*
+Copyright: wasip2 contributors
+License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
+
+Files: debian/rust-vendor/wit-bindgen/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
+
+Files: debian/rust-vendor/zerocopy/*
+Copyright: 2018-2019, 2022-2026 The Fuchsia Authors
+License: Apache-2.0 OR BSD-2-Clause OR MIT
+
+Files: debian/rust-vendor/zerocopy-derive/*
+Copyright: 2019, 2023-2024, 2026 The Fuchsia Authors
+License: Apache-2.0 OR BSD-2-Clause OR MIT
+
+Files: debian/rust-vendor/mshv-bindings/*
+Copyright: 2020, 2023-2025 Microsoft Corporation
+           2017 The Chromium OS Authors
+           Microsoft Authors
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/mshv-ioctls/*
+Copyright: 2021 Microsoft
+           2020 Microsoft Corporation
+           2017 The Chromium OS Authors
+           Microsoft Authors
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/seccompiler/*
+Copyright: 2021, 2024 Amazon.com, Inc. or its affiliates
+           Amazon Firecracker Team <firecracker-maintainers@amazon.com>
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/vfio-bindings/*
+Copyright: 2019 Intel Corporation
+           The Cloud Hypervisor Authors
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/vfio-ioctls/*
+Copyright: 2019 Alibaba Cloud Computing
+           2019 Intel Corporation
+           The Cloud Hypervisor Authors
+           Liu Jiang <gerry@linux.alibaba.com>
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/vhost/*
+Copyright: 2019-2021 Alibaba Cloud
+           2019, 2021 Alibaba Cloud Computing
+           2018 Amazon.com, Inc. or its affiliates
+           2021, 2024 Red Hat, Inc
+           2017 The Chromium OS Authors
+           Liu Jiang <gerry@linux.alibaba.com>
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/virtio-bindings/*
+Copyright: 2025 Alyssa Ross <hi@alyssa.is>
+           2017 The Chromium OS Authors
+           2022 Unikie
+           Sergio Lopez <slp@redhat.com>
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/vm-fdt/*
+Copyright: 2017, 2021 The Chromium OS Authors
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/vm-memory/*
+Copyright: 2020 Alibaba Cloud
+           2019-2020 Alibaba Cloud Computing
+           2018, 2020-2021, 2023 Amazon.com, Inc. or its affiliates
+           2019 CrowdStrike, Inc
+           2023 Linaro Ltd
+           2025 Red Hat
+           2019-2020 Red Hat, Inc
+           2017 The Chromium OS Authors
+           Liu Jiang <gerry@linux.alibaba.com>
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/num_enum/* debian/rust-vendor/num_enum_derive/*
+Copyright: 2018 Daniel Wagner-Hall
+           Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>
+           Vincent Esche <regexident@gmail.com>
+License: Apache-2.0 OR BSD-3-Clause OR MIT
+
+Files: debian/rust-vendor/rustls/*
+Copyright: 2016 Joseph Birr-Pixton <jpixton@gmail.com>
+License: Apache-2.0 OR ISC OR MIT
+
+Files: debian/rust-vendor/r-efi/* debian/rust-vendor/r-efi-5.3.0/*
+Copyright: r-efi contributors
+License: Apache-2.0 OR LGPL-2.1-or-later OR MIT
+
+Files: debian/rust-vendor/addr2line/*
+Copyright: addr2line contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/anstream/* debian/rust-vendor/anstyle/*
+ debian/rust-vendor/anstyle-parse/* debian/rust-vendor/anstyle-query/*
+ debian/rust-vendor/clap/* debian/rust-vendor/clap_builder/*
+ debian/rust-vendor/clap_lex/* debian/rust-vendor/colorchoice/*
+ debian/rust-vendor/env_filter/* debian/rust-vendor/env_logger/*
+ debian/rust-vendor/is_terminal_polyfill/*
+Copyright: Individual contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/anstyle-wincon/*
+Copyright: anstyle-wincon contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/anyhow/* debian/rust-vendor/async-trait/*
+ debian/rust-vendor/enumn/* debian/rust-vendor/itoa/*
+ debian/rust-vendor/quote/* debian/rust-vendor/remain/*
+ debian/rust-vendor/rustversion/* debian/rust-vendor/serde_repr/*
+ debian/rust-vendor/syn/* debian/rust-vendor/syn-2.0.119/*
+ debian/rust-vendor/thiserror/* debian/rust-vendor/thiserror-impl/*
+Copyright: David Tolnay <dtolnay@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/arc-swap/*
+Copyright: 2017 arc-swap developers
+           Michal 'vorner' Vaner <vorner@vorner.cz>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/async-broadcast/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+           Yoshua Wuyts <yoshuawuyts@gmail.com>
+           Zeeshan Ali Khan <zeeshanak@gnome.org>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/async-channel/* debian/rust-vendor/async-io/*
+ debian/rust-vendor/async-lock/* debian/rust-vendor/async-process/*
+ debian/rust-vendor/async-task/* debian/rust-vendor/fastrand/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/async-executor/*
+ debian/rust-vendor/event-listener/* debian/rust-vendor/piper/*
+ debian/rust-vendor/polling/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+           John Nunley <dev@notgull.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/async-recursion/*
+Copyright: Robert Usher <266585+dcchut@users.noreply.github.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/async-signal/*
+ debian/rust-vendor/event-listener-strategy/*
+Copyright: John Nunley <dev@notgull.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/atomic-waker/* debian/rust-vendor/futures-lite/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+           Contributors to futures-rs
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/autocfg/*
+Copyright: Josh Stone <cuviper@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/backtrace/* debian/rust-vendor/glob/*
+ debian/rust-vendor/libc/* debian/rust-vendor/num-traits/*
+ debian/rust-vendor/rustc-hash/*
+Copyright: The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/base64/*
+Copyright: 2025 Alice Maz, Marshall Pierce
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/bit-set/* debian/rust-vendor/bit-vec/*
+Copyright: Alexis Beingessner <a.beingessner@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/bitflags/* debian/rust-vendor/bitflags-1.3.2/*
+Copyright: 2014 The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/block-buffer/*
+Copyright: 2018-2025 The RustCrypto Project Developers
+           RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/blocking/*
+Copyright: blocking contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/bumpalo/*
+Copyright: Nick Fitzgerald <fitzgen@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/cc/* debian/rust-vendor/cfg-if/*
+ debian/rust-vendor/jobserver/* debian/rust-vendor/pkg-config/*
+Copyright: 2014 Alex Crichton
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/chacha20/*
+Copyright: 2019-2026 The RustCrypto Project Developers
+           RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/clap_derive/*
+Copyright: clap_derive contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/concat-idents/*
+Copyright: 2020 Dzenan Jupic
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/concurrent-queue/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+           Taiki Endo <te316e89@gmail.com>
+           John Nunley <dev@notgull.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/const-oid/* debian/rust-vendor/cpufeatures/*
+Copyright: 2020-2026 The RustCrypto Project Developers
+           RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/crc32fast/*
+Copyright: 2018 Sam Rijs, Alex Crichton and contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/crossbeam-utils/*
+Copyright: crossbeam-utils contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/crypto-common/*
+Copyright: 2021-2026 RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/defmt/* debian/rust-vendor/defmt-macros/*
+ debian/rust-vendor/defmt-parser/*
+Copyright: The Knurling-rs developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/dhat/*
+Copyright: Nicholas Nethercote <n.nethercote@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/digest/*
+Copyright: 2017 Artyom Pavlov
+           2017-2025 RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/dirs/* debian/rust-vendor/dirs-sys/*
+Copyright: Simon Ochsenreither <simon@ochsenreither.de>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/either/*
+Copyright: either contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/enumflags2/*
+Copyright: 2017-2023 Maik Klein, Maja Kądziołka
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/enumflags2_derive/*
+Copyright: 2017 Maik Klein
+           Maja Kądziołka <maya@compilercrim.es>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/equivalent/*
+Copyright: equivalent contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/errno/*
+Copyright: 2014 Chris Wong
+           2014-2015 The Rust Project Developers
+           Dan Gohman <dev@sunfishcode.online>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/find-msvc-tools/*
+Copyright: 2014 Alex Crichton
+           2015 The Rust Project Developers
+           2015-2017 winapi-rs developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/flate2/*
+Copyright: 2014-2026 Alex Crichton
+           2013 The Rust Project Developers
+           Josh Triplett <josh@joshtriplett.org>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/flume/*
+Copyright: Joshua Barretto <joshua.s.barretto@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/fnv/* debian/rust-vendor/openssl-src/*
+ debian/rust-vendor/rustc-demangle/* debian/rust-vendor/wait-timeout/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures/*
+Copyright: futures contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-channel/*
+Copyright: futures-channel contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-core/* debian/rust-vendor/futures-sink/*
+Copyright: 2016 Alex Crichton
+           2017 The Tokio Authors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-executor/*
+Copyright: futures-executor contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-io/*
+Copyright: futures-io contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-macro/*
+Copyright: futures-macro contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-task/*
+Copyright: futures-task contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/futures-util/*
+Copyright: futures-util contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/gdbstub/* debian/rust-vendor/gdbstub_arch/*
+Copyright: Daniel Prilik <danielprilik@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/getrandom/*
+Copyright: 2014 The Rust Project Developers
+           2018-2026 The rust-random Project Developers
+           The Rand Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/getrandom-0.2.17/*
+Copyright: 2014 The Rust Project Developers
+           2018-2024 The rust-random Project Developers
+           The Rand Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/getrandom-0.3.4/*
+Copyright: The Rand Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/gimli/*
+Copyright: gimli contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/hashbrown/*
+Copyright: hashbrown contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/heck/*
+Copyright: heck contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/hermit-abi/*
+Copyright: hermit-abi contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/hex/*
+Copyright: 2013-2014 The Rust Project Developers
+           2015-2020 The rust-hex Developers
+           KokaKiwi <kokakiwi@kokakiwi.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/hybrid-array/*
+Copyright: 2022-2026 The RustCrypto Project Developers
+           RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/ident_case/*
+Copyright: 2017 Serde Developers
+           Ted Driggs <ted.driggs@outlook.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/indexmap/*
+Copyright: indexmap contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/io-uring/*
+Copyright: 2019 quininer kel
+           2019 quininer@live.com
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/ipnetwork/*
+Copyright: Abhishek Chanda <abhishek.becs@gmail.com>
+           Linus Färnstrand <faern@faern.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/itertools/*
+Copyright: bluss
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/js-sys/* debian/rust-vendor/wasm-bindgen/*
+ debian/rust-vendor/wasm-bindgen-macro/*
+ debian/rust-vendor/wasm-bindgen-macro-support/*
+ debian/rust-vendor/wasm-bindgen-shared/*
+Copyright: The wasm-bindgen Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/kvm-ioctls/*
+Copyright: 2018-2019, 2021 Amazon.com, Inc. or its affiliates
+           2024 Institute of Software, CAS
+           2017 The Chromium OS Authors
+           Amazon Firecracker Team <firecracker-maintainers@amazon.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/landlock/*
+Copyright: 2020 Mickaël Salaün
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/lazy_static/*
+Copyright: Marvin Löbel <loebel.marvin@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/libssh2-sys/* debian/rust-vendor/ssh2/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+           Wez Furlong <wez@wezfurlong.org>
+           Matteo Bigoi <bigo@crisidev.org>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/libz-sys/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+           Josh Triplett <josh@joshtriplett.org>
+           Sebastian Thiel <sebastian.thiel@icloud.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/lock_api/*
+Copyright: 2016, 2018 Amanieu d'Antras
+           2016 The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/log/*
+Copyright: 2014-2015 The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/object/*
+Copyright: object contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/once_cell/*
+Copyright: Aleksey Kladov <aleksey.kladov@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/once_cell_polyfill/*
+Copyright: once_cell_polyfill contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/ordered-stream/*
+Copyright: Daniel De Graaf <code@danieldg.net>
+           Zeeshan Ali Khan <zeeshanak@gnome.org>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/parking/*
+Copyright: Stjepan Glavina <stjepang@gmail.com>
+           The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/parking_lot/*
+ debian/rust-vendor/parking_lot_core/*
+Copyright: Amanieu d'Antras <amanieu@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/pastey/*
+Copyright: Aditya Kumar <git@adityais.dev>
+           David Tolnay <dtolnay@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/pin-project-lite/*
+Copyright: pin-project-lite contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/pnet/* debian/rust-vendor/pnet_macros_support/*
+ debian/rust-vendor/pnet_packet/* debian/rust-vendor/pnet_transport/*
+Copyright: Robert Clipsham <robert@octarineparrot.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/pnet_base/* debian/rust-vendor/pnet_datalink/*
+ debian/rust-vendor/pnet_sys/*
+Copyright: Robert Clipsham <robert@octarineparrot.com>
+           Linus Färnstrand <faern@faern.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/pnet_macros/*
+Copyright: Robert Clipsham <robert@octarineparrot.com>
+           Pierre Chifflier <chifflier@wzdftpd.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/portable-atomic/*
+Copyright: portable-atomic contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/portable-atomic-util/*
+Copyright: portable-atomic-util contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/ppv-lite86/*
+Copyright: The CryptoCorrosion Contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/proc-macro-crate/*
+Copyright: Bastian Köcher <git@kchr.de>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/proc-macro2/*
+Copyright: David Tolnay <dtolnay@gmail.com>
+           Alex Crichton <alex@alexcrichton.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/proptest/* debian/rust-vendor/rusty-fork/*
+Copyright: Jason Lingle
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/quick-error/*
+Copyright: Paul Colomiets <paul@colomiets.name>
+           Colin Kiegel <kiegel@gmx.de>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/rand/*
+Copyright: 2018-2024 Developers of the Rand project
+           2013-2017 The Rust Project Developers
+           The Rand Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/rand-0.9.4/* debian/rust-vendor/rand_core-0.9.5/*
+ debian/rust-vendor/rand_xorshift/*
+Copyright: The Rand Project Developers
+           The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/rand_chacha/*
+Copyright: The Rand Project Developers
+           The Rust Project Developers
+           The CryptoCorrosion Contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/rand_core/*
+Copyright: 2018-2026 The Rand Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/regex/* debian/rust-vendor/regex-automata/*
+Copyright: 2014 The Rust Project Developers
+           Andrew Gallant <jamslam@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/regex-syntax/*
+Copyright: 2014 The Rust Project Developers
+           1991-2018 Unicode, Inc
+           Andrew Gallant <jamslam@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/rustls-pki-types/*
+Copyright: 2023 Dirkjan Ochtman
+           2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/scopeguard/*
+Copyright: 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/serde/* debian/rust-vendor/serde_core/*
+ debian/rust-vendor/serde_derive/* debian/rust-vendor/serde_json/*
+Copyright: Erick Tryzelaar <erick.tryzelaar@gmail.com>
+           David Tolnay <dtolnay@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/serde_with/*
+Copyright: Jonas Bushart
+           Marcin Kaźmierczak
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/serde_with_macros/*
+Copyright: Jonas Bushart
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/sha2/*
+Copyright: 2016 Artyom Pavlov
+           2006-2009 Graydon Hoare
+           2009-2013 Mozilla Foundation
+           2016-2026 The RustCrypto Project Developers
+           RustCrypto Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/shlex/*
+Copyright: 2015 Nicholas Allegra (comex)
+           Fenhl <fenhl@fenhl.net>
+           Adrian Taylor <adetaylor@chromium.org>
+           Alex Touchet <alextouchet@outlook.com>
+           Daniel Parks <dp+git@oxidized.org>
+           Garrett Berg <googberg@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/signal-hook/*
+Copyright: 2017 tokio-jsonrpc developers
+           Michal 'vorner' Vaner <vorner@vorner.cz>
+           Thomas Himmelstoss <thimm@posteo.de>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/signal-hook-registry/*
+Copyright: 2017 tokio-jsonrpc developers
+           Michal 'vorner' Vaner <vorner@vorner.cz>
+           Masaki Hara <ackie.h.gmai@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/smallvec/*
+Copyright: 2018 The Servo Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/socket2/*
+Copyright: 2014 Alex Crichton
+           2015 The Rust Project Developers
+           Thomas de Zeeuw <thomasdezeeuw@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/static_assertions/*
+Copyright: 2017 Nikolai Vazquez
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/tempfile/*
+Copyright: Steven Allen <steven@stebalien.com>
+           The Rust Project Developers
+           Ashley Mannix <ashleymannix@live.com.au>
+           Jason White <me@jasonwhite.io>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/terminal_size/*
+Copyright: Andrew Chin <achin@eminence32.net>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/thousands/*
+Copyright: Jesse A. Tov <jesse.tov@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/toml_datetime/*
+Copyright: toml_datetime contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/toml_edit/*
+Copyright: toml_edit contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/toml_parser/*
+Copyright: toml_parser contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/typenum/*
+Copyright: 2014 Paho Lurie-Gregg
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/unarray/*
+Copyright: unarray contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/utf8parse/*
+Copyright: 2016 Joe Wilm
+           Christian Duerr <contact@christianduerr.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/uuid/*
+Copyright: 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
+           2013-2014 The Rust Project Developers
+           2018 The Uuid Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/vcpkg/*
+Copyright: Jim McGrath <jimmc2@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/winapi/*
+ debian/rust-vendor/winapi-i686-pc-windows-gnu/*
+ debian/rust-vendor/winapi-x86_64-pc-windows-gnu/*
+Copyright: Peter Atashian <retep998@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/windows-link/*
+Copyright: windows-link contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/windows-sys/*
+Copyright: windows-sys contributors
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/windows-sys-0.52.0/*
+ debian/rust-vendor/windows-targets/*
+ debian/rust-vendor/windows_aarch64_gnullvm/*
+ debian/rust-vendor/windows_aarch64_msvc/*
+ debian/rust-vendor/windows_i686_gnu/*
+ debian/rust-vendor/windows_i686_gnullvm/*
+ debian/rust-vendor/windows_i686_msvc/*
+ debian/rust-vendor/windows_x86_64_gnu/*
+ debian/rust-vendor/windows_x86_64_gnullvm/*
+ debian/rust-vendor/windows_x86_64_msvc/*
+Copyright: Microsoft
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/zeroize/*
+Copyright: 2018-2026 The RustCrypto Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/miniz_oxide/*
+Copyright: 2017, 2020 Frommi
+           2013-2014 RAD Game Tools and Valve Software
+           2010-2014 Rich Geldreich and Tenacious Software LLC
+           2017-2024 oyvindln
+           Rich Geldreich richgel99@gmail.com
+License: Apache-2.0 OR MIT OR Zlib
+
+Files: debian/rust-vendor/miniz_oxide-0.8.9/*
+Copyright: Frommi <daniil.liferenko@gmail.com>
+           oyvindln <oyvindln@users.noreply.github.com>
+           Rich Geldreich richgel99@gmail.com
+License: Apache-2.0 OR MIT OR Zlib
+
+Files: debian/rust-vendor/subtle/*
+Copyright: 2016-2024 Isis Agora Lovecruft
+           2016-2017 Isis Agora Lovecruft, Henry de Valence
+           2016-2018 isis lovecruft, Henry de Valence
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/vmm-sys-util/*
+Copyright: 2019 Alibaba Cloud Computing
+           2018-2020 Amazon.com, Inc. or its affiliates
+           2024 Institute of Software, CAS
+           2019 Intel Corporation
+           2017-2018 The Chromium OS Authors
+           2022 rust-vmm Authors or its affiliates
+           Intel Virtualization Team <vmm-maintainers@intel.com>
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/zstd/* debian/rust-vendor/zstd-safe/*
+Copyright: 2026 Alexandre Bury
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/zstd-sys/*
+Copyright: Meta Platforms, Inc. and affiliates
+           2026 Alexandre Bury
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/rustls-webpki/*
+Copyright: 2015-2021 Brian Smith
+           2023 Daniel McCarney
+           2022 Rafael Fernández López
+License: ISC
+
+Files: debian/rust-vendor/untrusted/*
+Copyright: 2015-2021 Brian Smith
+License: ISC
+
+Files: debian/rust-vendor/bitfield-struct/*
+Copyright: 2024 Lars Wrenger
+License: MIT
+
+Files: debian/rust-vendor/crc-any/* debian/rust-vendor/debug-helper/*
+Copyright: 2018 magiclen.org (Ron Li)
+           Magic Len <len@magiclen.org>
+License: MIT
+
+Files: debian/rust-vendor/darling/* debian/rust-vendor/darling_core/*
+ debian/rust-vendor/darling_macro/*
+Copyright: 2017 Ted Driggs
+License: MIT
+
+Files: debian/rust-vendor/endi/*
+Copyright: Zeeshan Ali Khan <zeenix@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/iced-x86/*
+Copyright: iced-x86 contributors
+License: MIT
+
+Files: debian/rust-vendor/igvm/*
+Copyright: Microsoft Corporation
+           2023 SUSE LLC
+License: MIT
+
+Files: debian/rust-vendor/igvm_defs/* debian/rust-vendor/range_map_vec/*
+Copyright: Microsoft Corporation
+License: MIT
+
+Files: debian/rust-vendor/libredox/*
+Copyright: 4lDO2 <4lDO2@protonmail.com>
+License: MIT
+
+Files: debian/rust-vendor/memoffset/*
+Copyright: Gilad Naaman <gilad.naaman@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/no-std-net/*
+Copyright: M@ Dunlap <mattdunlap@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/openssl-sys/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+           Steven Fackler <sfackler@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/redox_syscall/*
+Copyright: Jeremy Soller <jackpot51@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/redox_users/*
+Copyright: Jose Narvaez <goyox86@gmail.com>
+           Wesley Hershberger <mggmugginsmc@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/simd-adler32/*
+Copyright: 2021 Marvin Countryman
+License: MIT
+
+Files: debian/rust-vendor/slab/*
+Copyright: Carl Lerche <me@carllerche.com>
+License: MIT
+
+Files: debian/rust-vendor/spin/*
+Copyright: 2014 Mathijs van de Nes
+           2014 The Rust Project Developers
+           John Ericson <git@JohnEricson.me>
+           Joshua Barretto <joshua.s.barretto@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/strsim/*
+Copyright: 2018 Akash Kurdekar
+           2015 Danny Guo
+           2016 Titus Wormer <tituswormer@gmail.com>
+           maxbachmann <oss@maxbachmann.de>
+License: MIT
+
+Files: debian/rust-vendor/tracing/*
+Copyright: 2019 Tokio Contributors
+           Eliza Weisman <eliza@buoyant.io>
+License: MIT
+
+Files: debian/rust-vendor/tracing-attributes/*
+Copyright: 2019 Tokio Contributors
+           Eliza Weisman <eliza@buoyant.io>
+           David Barsky <dbarsky@amazon.com>
+License: MIT
+
+Files: debian/rust-vendor/tracing-core/*
+Copyright: 2014 Mathijs van de Nes
+           2019 Tokio Contributors
+License: MIT
+
+Files: debian/rust-vendor/uds_windows/*
+Copyright: Azure IoT Edge Devs
+           Harald Hoyer <harald@redhat.com>
+License: MIT
+
+Files: debian/rust-vendor/winnow/*
+Copyright: winnow contributors
+License: MIT
+
+Files: debian/rust-vendor/zbus/* debian/rust-vendor/zbus_names/*
+ debian/rust-vendor/zcheapstr/* debian/rust-vendor/zvariant/*
+ debian/rust-vendor/zvariant_derive/*
+Copyright: Zeeshan Ali Khan <zeeshanak@gnome.org>
+License: MIT
+
+Files: debian/rust-vendor/zbus_macros/*
+Copyright: Marc-André Lureau <marcandre.lureau@redhat.com>
+           Zeeshan Ali Khan <zeeshanak@gnome.org>
+License: MIT
+
+Files: debian/rust-vendor/zmij/*
+Copyright: David Tolnay <dtolnay@gmail.com>
+License: MIT
+
+Files: debian/rust-vendor/zvariant_utils/*
+Copyright: Zeeshan Ali Khan <zeeshanak@gnome.org>
+           turbocooler <turbocooler@cocaine.ninja>
+License: MIT
+
+Files: debian/rust-vendor/aho-corasick/* debian/rust-vendor/byteorder/*
+ debian/rust-vendor/jiff/* debian/rust-vendor/jiff-core/*
+Copyright: 2015 Andrew Gallant
+License: MIT OR Unlicense
+
+Files: debian/rust-vendor/jiff-static/*
+Copyright: Andrew Gallant <jamslam@gmail.com>
+License: MIT OR Unlicense
+
+Files: debian/rust-vendor/memchr/*
+Copyright: 2015 Andrew Gallant
+           bluss
+License: MIT OR Unlicense
+
+Files: debian/rust-vendor/epoll/*
+Copyright: 2015 Nathan Sizemore <nathanrsizemore@gmail.com>
+License: MPL-2.0
+
+Files: debian/rust-vendor/fdt/*
+Copyright: Wesley Norris <repnop@outlook.com>
+License: MPL-2.0
+
+Files: debian/rust-vendor/option-ext/*
+Copyright: Simon Ochsenreither <simon@ochsenreither.de>
+License: MPL-2.0
+
+Files: debian/rust-vendor/zlib-rs/*
+Copyright: zlib-rs contributors
+License: Zlib
+
+Files: debian/rust-vendor/zstd-sys/src/bindings_*
+ debian/rust-vendor/zstd-sys/LICENSE.BSD-3-Clause
+Copyright: Meta Platforms, Inc. and affiliates
+           2016-present, Facebook, Inc.
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/vfio_user/examples/gpio/pci.rs
+ debian/rust-vendor/vfio_user/LICENSE-BSD-3-Clause
+Copyright: 2017-2018 The ChromiumOS Authors
+License: BSD-3-Clause
+
+Files: debian/rust-vendor/regex-syntax/src/unicode_tables/LICENSE-UNICODE
+Copyright: 1991-2018 Unicode, Inc.
+License: Unicode-DFS-2016
+
+Files: debian/rust-vendor/unicode-ident/LICENSE-UNICODE
+Copyright: 1991-2023 Unicode, Inc.
+License: Unicode-3.0
+
+Files: debian/rust-vendor/spin/src/barrier.rs
+Copyright: 2014 The Rust Project Developers
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/virtio-queue/benches/main.rs
+ debian/rust-vendor/virtio-queue/benches/queue/mod.rs
+ debian/rust-vendor/virtio-queue/src/defs.rs
+ debian/rust-vendor/virtio-queue/src/mock.rs
+Copyright: 2020-2022 Amazon.com, Inc. or its affiliates.
+License: Apache-2.0 OR BSD-3-Clause
+
+Files: debian/rust-vendor/linux-loader/src/loader_gen/x86_64/start_info.rs
+ debian/rust-vendor/linux-loader/docs/elfio_files/*.cpp
+Copyright: 2016 Citrix Systems, Inc.
+           2001-present Serge Lamikhov-Center
+License: MIT
+
+Files: debian/rust-vendor/ring/src/polyfill/slice.rs
+ debian/rust-vendor/ring/src/polyfill/once_cell/LICENSE-MIT
+Copyright: 2019-2021 Aleksey Kladov
+License: MIT
+
+Files: debian/rust-vendor/kvm-ioctls/THIRD-PARTY
+Copyright: 2017 The Chromium OS Authors
+License: BSD-3-Clause
+
+License: 0BSD
+ Permission to use, copy, modify, and/or distribute this software for
+ any purpose with or without fee is hereby granted.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache-2.0
+ license can be found in "/usr/share/common-licenses/Apache-2.0".
+
+License: Apache-2.0-with-LLVM-exception
+ On Debian systems, the complete text of the Apache-2.0
+ license can be found in "/usr/share/common-licenses/Apache-2.0".
+ .
+ --- LLVM Exception ---
+ .
+ As an exception, if, as a result of your compiling your source code,
+ portions of this Software are included in a machine-executable object
+ form of such source code, you may redistribute such machine-executable
+ object code without including the full text of the license.
+
+License: BSD-2-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+ .
+ 2. Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+ .
+ 2. Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+ .
+ 3. Neither the name of the copyright holder nor the names of its contributors
+    may be used to endorse or promote products derived from this software
+    without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: CC-BY-4.0
+ Attribution 4.0 International
+ .
+ =======================================================================
+ .
+ Creative Commons Corporation ("Creative Commons") is not a law firm and
+ does not provide legal services or legal advice. Distribution of
+ Creative Commons public licenses does not create a lawyer-client or
+ other relationship. Creative Commons makes its licenses and related
+ information available on an "as-is" basis. Creative Commons gives no
+ warranties regarding its licenses, any material licensed under their
+ terms and conditions, or any related information. Creative Commons
+ disclaims all liability for damages resulting from their use to the
+ fullest extent possible.
+ .
+ Using Creative Commons Public Licenses
+ .
+ Creative Commons public licenses provide a standard set of terms and
+ conditions that creators and other rights holders may use to share
+ original works of authorship and other material subject to copyright
+ and certain other rights specified in the public license below. The
+ following considerations are for informational purposes only, are not
+ exhaustive, and do not form part of our licenses.
+ .
+      Considerations for licensors: Our public licenses are
+      intended for use by those authorized to give the public
+      permission to use material in ways otherwise restricted by
+      copyright and certain other rights. Our licenses are
+      irrevocable. Licensors should read and understand the terms
+      and conditions of the license they choose before applying it.
+      Licensors should also secure all rights necessary before
+      applying our licenses so that the public can reuse the
+      material as expected. Licensors should clearly mark any
+      material not subject to the license. This includes other CC-
+      licensed material, or material used under an exception or
+      limitation to copyright. More considerations for licensors:
+     wiki.creativecommons.org/Considerations_for_licensors
+ .
+      Considerations for the public: By using one of our public
+      licenses, a licensor grants the public permission to use the
+      licensed material under specified terms and conditions. If
+      the licensor's permission is not necessary for any reason--for
+      example, because of any applicable exception or limitation to
+      copyright--then that use is not regulated by the license. Our
+      licenses grant only permissions under copyright and certain
+      other rights that a licensor has authority to grant. Use of
+      the licensed material may still be restricted for other
+      reasons, including because others have copyright or other
+      rights in the material. A licensor may make special requests,
+      such as asking that all changes be marked or described.
+      Although not required by our licenses, you are encouraged to
+      respect those requests where reasonable. More considerations
+      for the public:
+     wiki.creativecommons.org/Considerations_for_licensees
+ .
+ =======================================================================
+ .
+ Creative Commons Attribution 4.0 International Public License
+ .
+ By exercising the Licensed Rights (defined below), You accept and agree
+ to be bound by the terms and conditions of this Creative Commons
+ Attribution 4.0 International Public License ("Public License"). To the
+ extent this Public License may be interpreted as a contract, You are
+ granted the Licensed Rights in consideration of Your acceptance of
+ these terms and conditions, and the Licensor grants You such rights in
+ consideration of benefits the Licensor receives from making the
+ Licensed Material available under these terms and conditions.
+ .
+ .
+ Section 1 -- Definitions.
+ .
+   a. Adapted Material means material subject to Copyright and Similar
+      Rights that is derived from or based upon the Licensed Material
+      and in which the Licensed Material is translated, altered,
+      arranged, transformed, or otherwise modified in a manner requiring
+      permission under the Copyright and Similar Rights held by the
+      Licensor. For purposes of this Public License, where the Licensed
+      Material is a musical work, performance, or sound recording,
+      Adapted Material is always produced where the Licensed Material is
+      synched in timed relation with a moving image.
+ .
+   b. Adapter's License means the license You apply to Your Copyright
+      and Similar Rights in Your contributions to Adapted Material in
+      accordance with the terms and conditions of this Public License.
+ .
+   c. Copyright and Similar Rights means copyright and/or similar rights
+      closely related to copyright including, without limitation,
+      performance, broadcast, sound recording, and Sui Generis Database
+      Rights, without regard to how the rights are labeled or
+      categorized. For purposes of this Public License, the rights
+      specified in Section 2(b)(1)-(2) are not Copyright and Similar
+      Rights.
+ .
+   d. Effective Technological Measures means those measures that, in the
+      absence of proper authority, may not be circumvented under laws
+      fulfilling obligations under Article 11 of the WIPO Copyright
+      Treaty adopted on December 20, 1996, and/or similar international
+      agreements.
+ .
+   e. Exceptions and Limitations means fair use, fair dealing, and/or
+      any other exception or limitation to Copyright and Similar Rights
+      that applies to Your use of the Licensed Material.
+ .
+   f. Licensed Material means the artistic or literary work, database,
+      or other material to which the Licensor applied this Public
+      License.
+ .
+   g. Licensed Rights means the rights granted to You subject to the
+      terms and conditions of this Public License, which are limited to
+      all Copyright and Similar Rights that apply to Your use of the
+      Licensed Material and that the Licensor has authority to license.
+ .
+   h. Licensor means the individual(s) or entity(ies) granting rights
+      under this Public License.
+ .
+   i. Share means to provide material to the public by any means or
+      process that requires permission under the Licensed Rights, such
+      as reproduction, public display, public performance, distribution,
+      dissemination, communication, or importation, and to make material
+      available to the public including in ways that members of the
+      public may access the material from a place and at a time
+      individually chosen by them.
+ .
+   j. Sui Generis Database Rights means rights other than copyright
+      resulting from Directive 96/9/EC of the European Parliament and of
+      the Council of 11 March 1996 on the legal protection of databases,
+      as amended and/or succeeded, as well as other essentially
+      equivalent rights anywhere in the world.
+ .
+   k. You means the individual or entity exercising the Licensed Rights
+      under this Public License. Your has a corresponding meaning.
+ .
+ .
+ Section 2 -- Scope.
+ .
+   a. License grant.
+ .
+        1. Subject to the terms and conditions of this Public License,
+           the Licensor hereby grants You a worldwide, royalty-free,
+           non-sublicensable, non-exclusive, irrevocable license to
+           exercise the Licensed Rights in the Licensed Material to:
+ .
+             a. reproduce and Share the Licensed Material, in whole or
+                in part; and
+ .
+             b. produce, reproduce, and Share Adapted Material.
+ .
+        2. Exceptions and Limitations. For the avoidance of doubt, where
+           Exceptions and Limitations apply to Your use, this Public
+           License does not apply, and You do not need to comply with
+           its terms and conditions.
+ .
+        3. Term. The term of this Public License is specified in Section
+           6(a).
+ .
+        4. Media and formats; technical modifications allowed. The
+           Licensor authorizes You to exercise the Licensed Rights in
+           all media and formats whether now known or hereafter created,
+           and to make technical modifications necessary to do so. The
+           Licensor waives and/or agrees not to assert any right or
+           authority to forbid You from making technical modifications
+           necessary to exercise the Licensed Rights, including
+           technical modifications necessary to circumvent Effective
+           Technological Measures. For purposes of this Public License,
+           simply making modifications authorized by this Section 2(a)
+           (4) never produces Adapted Material.
+ .
+        5. Downstream recipients.
+ .
+             a. Offer from the Licensor -- Licensed Material. Every
+                recipient of the Licensed Material automatically
+                receives an offer from the Licensor to exercise the
+                Licensed Rights under the terms and conditions of this
+                Public License.
+ .
+             b. No downstream restrictions. You may not offer or impose
+                any additional or different terms or conditions on, or
+                apply any Effective Technological Measures to, the
+                Licensed Material if doing so restricts exercise of the
+                Licensed Rights by any recipient of the Licensed
+                Material.
+ .
+        6. No endorsement. Nothing in this Public License constitutes or
+           may be construed as permission to assert or imply that You
+           are, or that Your use of the Licensed Material is, connected
+           with, or sponsored, endorsed, or granted official status by,
+           the Licensor or others designated to receive attribution as
+           provided in Section 3(a)(1)(A)(i).
+ .
+   b. Other rights.
+ .
+        1. Moral rights, such as the right of integrity, are not
+           licensed under this Public License, nor are publicity,
+           privacy, and/or other similar personality rights; however, to
+           the extent possible, the Licensor waives and/or agrees not to
+           assert any such rights held by the Licensor to the limited
+           extent necessary to allow You to exercise the Licensed
+           Rights, but not otherwise.
+ .
+        2. Patent and trademark rights are not licensed under this
+           Public License.
+ .
+        3. To the extent possible, the Licensor waives any right to
+           collect royalties from You for the exercise of the Licensed
+           Rights, whether directly or through a collecting society
+           under any voluntary or waivable statutory or compulsory
+           licensing scheme. In all other cases the Licensor expressly
+           reserves any right to collect such royalties.
+ .
+ .
+ Section 3 -- License Conditions.
+ .
+ Your exercise of the Licensed Rights is expressly made subject to the
+ following conditions.
+ .
+   a. Attribution.
+ .
+        1. If You Share the Licensed Material (including in modified
+           form), You must:
+ .
+             a. retain the following if it is supplied by the Licensor
+                with the Licensed Material:
+ .
+                  i. identification of the creator(s) of the Licensed
+                     Material and any others designated to receive
+                     attribution, in any reasonable manner requested by
+                     the Licensor (including by pseudonym if
+                     designated);
+ .
+                 ii. a copyright notice;
+ .
+                iii. a notice that refers to this Public License;
+ .
+                 iv. a notice that refers to the disclaimer of
+                     warranties;
+ .
+                  v. a URI or hyperlink to the Licensed Material to the
+                     extent reasonably practicable;
+ .
+             b. indicate if You modified the Licensed Material and
+                retain an indication of any previous modifications; and
+ .
+             c. indicate the Licensed Material is licensed under this
+                Public License, and include the text of, or the URI or
+                hyperlink to, this Public License.
+ .
+        2. You may satisfy the conditions in Section 3(a)(1) in any
+           reasonable manner based on the medium, means, and context in
+           which You Share the Licensed Material. For example, it may be
+           reasonable to satisfy the conditions by providing a URI or
+           hyperlink to a resource that includes the required
+           information.
+ .
+        3. If requested by the Licensor, You must remove any of the
+           information required by Section 3(a)(1)(A) to the extent
+           reasonably practicable.
+ .
+        4. If You Share Adapted Material You produce, the Adapter's
+           License You apply must not prevent recipients of the Adapted
+           Material from complying with this Public License.
+ .
+ .
+ Section 4 -- Sui Generis Database Rights.
+ .
+ Where the Licensed Rights include Sui Generis Database Rights that
+ apply to Your use of the Licensed Material:
+ .
+   a. for the avoidance of doubt, Section 2(a)(1) grants You the right
+      to extract, reuse, reproduce, and Share all or a substantial
+      portion of the contents of the database;
+ .
+   b. if You include all or a substantial portion of the database
+      contents in a database in which You have Sui Generis Database
+      Rights, then the database in which You have Sui Generis Database
+      Rights (but not its individual contents) is Adapted Material; and
+ .
+   c. You must comply with the conditions in Section 3(a) if You Share
+      all or a substantial portion of the contents of the database.
+ .
+ For the avoidance of doubt, this Section 4 supplements and does not
+ replace Your obligations under this Public License where the Licensed
+ Rights include other Copyright and Similar Rights.
+ .
+ .
+ Section 5 -- Disclaimer of Warranties and Limitation of Liability.
+ .
+   a. UNLESS OTHERWISE SEPARATELY UNDERTAKEN BY THE LICENSOR, TO THE
+      EXTENT POSSIBLE, THE LICENSOR OFFERS THE LICENSED MATERIAL AS-IS
+      AND AS-AVAILABLE, AND MAKES NO REPRESENTATIONS OR WARRANTIES OF
+      ANY KIND CONCERNING THE LICENSED MATERIAL, WHETHER EXPRESS,
+      IMPLIED, STATUTORY, OR OTHER. THIS INCLUDES, WITHOUT LIMITATION,
+      WARRANTIES OF TITLE, MERCHANTABILITY, FITNESS FOR A PARTICULAR
+      PURPOSE, NON-INFRINGEMENT, ABSENCE OF LATENT OR OTHER DEFECTS,
+      ACCURACY, OR THE PRESENCE OR ABSENCE OF ERRORS, WHETHER OR NOT
+      KNOWN OR DISCOVERABLE. WHERE DISCLAIMERS OF WARRANTIES ARE NOT
+      ALLOWED IN FULL OR IN PART, THIS DISCLAIMER MAY NOT APPLY TO YOU.
+ .
+   b. TO THE EXTENT POSSIBLE, IN NO EVENT WILL THE LICENSOR BE LIABLE
+      TO YOU ON ANY LEGAL THEORY (INCLUDING, WITHOUT LIMITATION,
+      NEGLIGENCE) OR OTHERWISE FOR ANY DIRECT, SPECIAL, INDIRECT,
+      INCIDENTAL, CONSEQUENTIAL, PUNITIVE, EXEMPLARY, OR OTHER LOSSES,
+      COSTS, EXPENSES, OR DAMAGES ARISING OUT OF THIS PUBLIC LICENSE OR
+      USE OF THE LICENSED MATERIAL, EVEN IF THE LICENSOR HAS BEEN
+      ADVISED OF THE POSSIBILITY OF SUCH LOSSES, COSTS, EXPENSES, OR
+      DAMAGES. WHERE A LIMITATION OF LIABILITY IS NOT ALLOWED IN FULL OR
+      IN PART, THIS LIMITATION MAY NOT APPLY TO YOU.
+ .
+   c. The disclaimer of warranties and limitation of liability provided
+      above shall be interpreted in a manner that, to the extent
+      possible, most closely approximates an absolute disclaimer and
+      waiver of all liability.
+ .
+ .
+ Section 6 -- Term and Termination.
+ .
+   a. This Public License applies for the term of the Copyright and
+      Similar Rights licensed here. However, if You fail to comply with
+      this Public License, then Your rights under this Public License
+      terminate automatically.
+ .
+   b. Where Your right to use the Licensed Material has terminated under
+      Section 6(a), it reinstates:
+ .
+        1. automatically as of the date the violation is cured, provided
+           it is cured within 30 days of Your discovery of the
+           violation; or
+ .
+        2. upon express reinstatement by the Licensor.
+ .
+      For the avoidance of doubt, this Section 6(b) does not affect any
+      right the Licensor may have to seek remedies for Your violations
+      of this Public License.
+ .
+   c. For the avoidance of doubt, the Licensor may also offer the
+      Licensed Material under separate terms or conditions or stop
+      distributing the Licensed Material at any time; however, doing so
+      will not terminate this Public License.
+ .
+   d. Sections 1, 5, 6, 7, and 8 survive termination of this Public
+      License.
+ .
+ .
+ Section 7 -- Other Terms and Conditions.
+ .
+   a. The Licensor shall not be bound by any additional or different
+      terms or conditions communicated by You unless expressly agreed.
+ .
+   b. Any arrangements, understandings, or agreements regarding the
+      Licensed Material not stated herein are separate from and
+      independent of the terms and conditions of this Public License.
+ .
+ .
+ Section 8 -- Interpretation.
+ .
+   a. For the avoidance of doubt, this Public License does not, and
+      shall not be interpreted to, reduce, limit, restrict, or impose
+      conditions on any use of the Licensed Material that could lawfully
+      be made without permission under this Public License.
+ .
+   b. To the extent possible, if any provision of this Public License is
+      deemed unenforceable, it shall be automatically reformed to the
+      minimum extent necessary to make it enforceable. If the provision
+      cannot be reformed, it shall be severed from this Public License
+      without affecting the enforceability of the remaining terms and
+      conditions.
+ .
+   c. No term or condition of this Public License will be waived and no
+      failure to comply consented to unless expressly agreed to by the
+      Licensor.
+ .
+   d. Nothing in this Public License constitutes or may be interpreted
+      as a limitation upon, or waiver of, any privileges and immunities
+      that apply to the Licensor or You, including from the legal
+      processes of any jurisdiction or authority.
+ .
+ .
+ =======================================================================
+ .
+ Creative Commons is not a party to its public
+ licenses. Notwithstanding, Creative Commons may elect to apply one of
+ its public licenses to material it publishes and in those instances
+ will be considered the "Licensor." The text of the Creative Commons
+ public licenses is dedicated to the public domain under the CC0 Public
+ Domain Dedication. Except for the limited purpose of indicating that
+ material is shared under a Creative Commons public license or as
+ otherwise permitted by the Creative Commons policies published at
+ creativecommons.org/policies, Creative Commons does not authorize the
+ use of the trademark "Creative Commons" or any other trademark or logo
+ of Creative Commons without its prior written consent including,
+ without limitation, in connection with any unauthorized modifications
+ to any of its public licenses or any other arrangements,
+ understandings, or agreements concerning use of licensed material. For
+ the avoidance of doubt, this paragraph does not form part of the
+ public licenses.
+ .
+ Creative Commons may be contacted at creativecommons.org.
+
+License: ISC
+ See the license text in the corresponding crate directory under debian/rust-vendor/.
+
+License: LGPL-2.1-or-later
+ On Debian systems, the complete text of the GNU Lesser General Public
+ License, Version 2.1 can be found in "/usr/share/common-licenses/LGPL-2.1".
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the
+ "Software"), to deal in the Software without restriction, including
+ without limitation the rights to use, copy, modify, merge, publish,
+ distribute, sublicense, and/or sell copies of the Software, and to
+ permit persons to whom the Software is furnished to do so, subject to
+ the following conditions:
+ .
+ The above copyright notice and this permission notice shall be
+ included in all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+License: MPL-2.0
+ On Debian systems, the complete text of the Mozilla Public License,
+ Version 2.0 can be found in "/usr/share/common-licenses/MPL-2.0".
+
+License: Unicode-3.0
+ UNICODE LICENSE V3
+ .
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of data files and any associated documentation (the "Data Files") or
+ software and any associated documentation (the "Software") to deal in the
+ Data Files or Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, and/or sell
+ copies of the Data Files or Software, and to permit persons to whom the
+ Data Files or Software are furnished to do so, provided that either (a)
+ this copyright and permission notice appear with all copies of the Data
+ Files or Software, or (b) this copyright and permission notice appear in
+ associated Documentation.
+ .
+ THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+ KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+ THIRD PARTY RIGHTS.
+ .
+ IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+ BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+ OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+ WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+ FILES OR SOFTWARE.
+ .
+ Except as contained in this notice, the name of a copyright holder shall
+ not be used in advertising or otherwise to promote the sale, use or other
+ dealings in these Data Files or Software without prior written
+ authorization of the copyright holder.
+
+License: Unicode-DFS-2016
+ UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
+ .
+ Distributed under the Terms of Use in
+ http://www.unicode.org/copyright.html.
+ .
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of the Unicode data files and any associated documentation
+ (the "Data Files") or Unicode software and any associated
+ documentation (the "Software") to deal in the Data Files or Software
+ without restriction, including without limitation the rights to use,
+ copy, modify, merge, publish, distribute, and/or sell copies of
+ the Data Files or Software, and to permit persons to whom the Data
+ Files or Software are furnished to do so, provided that either
+ (a) this copyright and permission notice appear with all copies
+ of the Data Files or Software, or
+ (b) this copyright and permission notice appear in associated
+ Documentation.
+ .
+ THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+ IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+ NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR
+ CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
+ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE
+ OR PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+ .
+ Except as contained in this notice, the name of a copyright holder
+ shall not be used in advertising or otherwise to promote the sale,
+ use or other dealings in these Data Files or Software without prior
+ written authorization of the copyright holder.
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or
+ distribute this software, either in source code form or as a compiled
+ binary, for any purpose, commercial or non-commercial, and by any means.
+ .
+ For more information, please refer to <https://unlicense.org/>.
+
+License: Zlib
+ This software is provided 'as-is', without any express or implied
+ warranty. In no event will the authors be held liable for any damages
+ arising from the use of this software.
+ .
+ Permission is granted to anyone to use this software for any purpose,
+ including commercial applications, and to alter it and redistribute it
+ freely, subject to the following restrictions:
+ .
+ 1. The origin of this software must not be misrepresented; you must not
+    claim that you wrote the original software. If you use this software
+    in a product, an acknowledgment in the product documentation would be
+    appreciated but is not required.
+ 2. Altered source versions must be plainly marked as such, and must not be
+    misrepresented as being the original software.
+ 3. This notice may not be removed or altered from any source distribution.

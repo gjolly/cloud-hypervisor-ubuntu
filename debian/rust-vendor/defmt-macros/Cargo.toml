@@ -1,0 +1,44 @@
+[dependencies.defmt-parser]
+version = "=1.0.0"
+
+[dependencies.proc-macro2]
+version = "1"
+
+[dependencies.quote]
+version = "1"
+
+[dependencies.syn]
+features = ["full", "extra-traits"]
+version = "2"
+
+[dev-dependencies.maplit]
+version = "1"
+
+[dev-dependencies.pretty_assertions]
+version = "1"
+
+[dev-dependencies.rstest]
+default-features = false
+version = "0.19"
+
+[features]
+unstable-test = []
+
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["The Knurling-rs developers"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+description = "defmt macros"
+edition = "2021"
+keywords = ["knurling", "defmt"]
+license = "MIT OR Apache-2.0"
+name = "defmt-macros"
+readme = "README.md"
+repository = "https://github.com/knurling-rs/defmt"
+version = "1.1.1"

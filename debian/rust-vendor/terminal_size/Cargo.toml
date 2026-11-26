@@ -1,0 +1,28 @@
+[lib]
+path = "src/lib.rs"
+
+[package]
+authors = ["Andrew Chin <achin@eminence32.net>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
+description = "Gets the size of your Linux or Windows terminal"
+documentation = "https://docs.rs/terminal_size"
+edition = "2021"
+keywords = ["terminal", "console", "term", "size", "dimensions"]
+license = "MIT OR Apache-2.0"
+name = "terminal_size"
+readme = "README.md"
+repository = "https://github.com/eminence/terminal-size"
+rust-version = "1.71"
+version = "0.4.4"
+
+[target."cfg(unix)".dependencies.rustix]
+features = ["termios"]
+version = "1.0.1"
+
+[target."cfg(windows)".dependencies.windows-sys]
+features = ["Win32_Foundation", "Win32_System_Console"]
+version = ">=0.59, <=0.61"
