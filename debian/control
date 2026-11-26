@@ -11,6 +11,8 @@ Build-Depends:
  libssl-dev,
  libzstd-dev,
  pkgconf,
+ python3:any,
+ groff-base,
 Rules-Requires-Root: no
 
 Package: cloud-hypervisor

@@ -1,0 +1,74 @@
+.\" Hand-written parts of ch-remote(1), merged by debian/gen-manpage.py.
+.\" Each [SECTION] header starts a man page section containing raw roff.
+[NAME]
+ch-remote \- remotely control a cloud-hypervisor VMM
+[DESCRIPTION]
+.B ch-remote
+is a command-line client that communicates with a running
+.BR cloud-hypervisor (1)
+instance through its HTTP API socket. It can be used to query VM status,
+hotplug devices, trigger lifecycle operations (boot, pause, resume, reboot,
+shutdown), perform live migration, and create or restore snapshots.
+[EXAMPLES]
+Ping a running VMM instance:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock ping
+.EE
+.RE
+.PP
+Boot a VM that was previously created:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock boot
+.EE
+.RE
+.PP
+Hotplug a disk to a running VM:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock add\-disk \\
+    path=/path/to/disk.raw,id=disk1
+.EE
+.RE
+.PP
+Resize a VM to 4 vCPUs and 2G of memory:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock resize \\
+    \-\-cpus 4 \-\-memory 2G
+.EE
+.RE
+.PP
+Take a snapshot:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock snapshot \\
+    file:///tmp/vm-snapshot
+.EE
+.RE
+.PP
+Initiate a live migration:
+.PP
+.RS 4
+.EX
+ch-remote \-\-api\-socket /tmp/ch.sock send\-migration \\
+    destination_url=tcp://192.168.1.10:1234
+.EE
+.RE
+[SEE ALSO]
+.BR cloud-hypervisor (1),
+.BR kvm (4)
+.PP
+Project documentation:
+.UR https://www.cloudhypervisor.org/
+.UE
+[AUTHORS]
+The Cloud Hypervisor Authors.
+[LICENSE]
+Apache-2.0 AND BSD-3-Clause

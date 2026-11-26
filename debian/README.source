@@ -52,3 +52,40 @@ Run `lrc --spdx` to compare the result with licensecheck, reviewing compound
 license expressions and individual license texts manually. Build caches such
 as debian/cargo_home are not part of the vendored source and can produce
 unrelated findings when scanning an unclean working tree.
+
+Generating the man pages
+------------------------
+
+The cloud-hypervisor(1) and ch-remote(1) man pages are generated at build
+time (in override_dh_auto_build) from the --help output of the freshly
+built binaries, using:
+
+    debian/gen-manpages.py [--bindir DIR] [--output-dir DIR]
+
+Generating them at build time keeps them in sync with the binaries, and
+documents exactly the options available on each architecture: the help
+output depends on the enabled cargo features (e.g. --igvm and --host-data
+require sev_snp, which is only enabled on amd64).
+
+For every debian/man/<program>.include file, the script runs
+"<program> --help" (and "<program> <command> --help" for each subcommand)
+and writes <program>.1 to target/man/, or to the --output-dir directory.
+The SYNOPSIS, OPTIONS and COMMANDS sections are generated; hand-written
+sections (NAME, DESCRIPTION, EXAMPLES, SEE ALSO, ...) are taken verbatim as
+roff from the include file, where each section starts with a
+"[SECTION NAME]" line. To change the hand-written parts, edit the include
+files.
+
+The binaries are looked up in DIR if --bindir is given, otherwise in $PATH.
+Their --version must match the upstream version of the latest
+debian/changelog entry, otherwise the script fails. The page date is taken
+from that changelog entry. Each generated page is checked with
+"groff -man -ww -z" and the script fails without writing it if groff
+reports any warning.
+
+To preview the pages without building the package, run the script against
+locally built or installed binaries and render the result:
+
+    debian/gen-manpages.py --bindir target/release
+    man -l target/man/cloud-hypervisor.1
+    man -l target/man/ch-remote.1

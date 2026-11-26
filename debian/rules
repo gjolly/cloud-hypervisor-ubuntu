@@ -30,6 +30,8 @@ override_dh_auto_configure:
 override_dh_auto_build:
 	cargo build --release --offline $(CARGO_FEATURES) \
 		--package cloud-hypervisor
+	python3 debian/gen-manpages.py --bindir target/release \
+		--output-dir target/man
 
 override_dh_auto_test:
 

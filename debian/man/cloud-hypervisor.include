@@ -1,0 +1,53 @@
+.\" Hand-written parts of cloud-hypervisor(1), merged by debian/gen-manpage.py.
+.\" Each [SECTION] header starts a man page section containing raw roff.
+[NAME]
+cloud-hypervisor \- launch a cloud-hypervisor virtual machine monitor
+[DESCRIPTION]
+.B cloud-hypervisor
+is an open source Virtual Machine Monitor (VMM) that runs on top of KVM.
+It focuses on running modern, cloud workloads with paravirtualised I/O
+(virtio), targeting recent 64-bit CPUs on x86_64 and aarch64 architectures.
+.PP
+The VMM can be configured entirely via command-line options or managed at
+runtime through an HTTP API exposed over a UNIX domain socket (see
+.BR ch-remote (1)).
+[EXAMPLES]
+Boot a VM with a kernel image and a root disk:
+.PP
+.RS 4
+.EX
+cloud-hypervisor \\
+    \-\-kernel /path/to/vmlinux \\
+    \-\-disk path=/path/to/rootfs.img \\
+    \-\-cpus boot=2 \\
+    \-\-memory size=1G \\
+    \-\-cmdline "root=/dev/vda1 console=hvc0" \\
+    \-\-api\-socket path=/tmp/ch.sock
+.EE
+.RE
+.PP
+Boot a VM using UEFI firmware:
+.PP
+.RS 4
+.EX
+cloud-hypervisor \\
+    \-\-firmware /usr/share/OVMF/OVMF_CODE.fd \\
+    \-\-disk path=/path/to/disk.qcow2 \\
+    \-\-cpus boot=4 \\
+    \-\-memory size=4G \\
+    \-\-net tap=tap0,mac=12:34:56:78:90:ab \\
+    \-\-api\-socket path=/tmp/ch.sock
+.EE
+.RE
+[SEE ALSO]
+.BR ch-remote (1),
+.BR kvm (4),
+.BR qemu-system-x86_64 (1)
+.PP
+Project documentation:
+.UR https://www.cloudhypervisor.org/
+.UE
+[AUTHORS]
+The Cloud Hypervisor Authors.
+[LICENSE]
+Apache-2.0 AND BSD-3-Clause
