@@ -17,6 +17,10 @@ pub struct Reader<R, D> {
 
     single_frame: bool,
     finished_frame: bool,
+
+    // Whether the operation has consumed any input yet.
+    // Until then, `!finished_frame` does not mean we are inside a frame.
+    started: bool,
 }
 
 enum State {
@@ -39,6 +43,7 @@ impl<R, D> Reader<R, D> {
             state: State::Reading,
             single_frame: false,
             finished_frame: false,
+            started: false,
         }
     }
 
@@ -97,13 +102,17 @@ where
     /// stream of concatenated frames keeps its remaining frames, and trailing
     /// non-zstd data is left untouched.
     ///
-    /// This is a no-op if the current frame is already complete, so it will
-    /// not read from the underlying reader in that case.
+    /// This is a no-op if the current frame is already complete, or if no
+    /// frame has been started yet, so it will not read from the underlying
+    /// reader in those cases.
     pub fn finish_frame(&mut self) -> io::Result<()> {
         // Only pull on the reader if zstd is actually waiting for the rest of
         // a frame. Otherwise this could block on a stream - a socket, say -
         // that has nothing more to give.
-        if self.finished_frame || !matches!(self.state, State::Reading) {
+        if !self.started
+            || self.finished_frame
+            || !matches!(self.state, State::Reading)
+        {
             return Ok(());
         }
 
@@ -123,6 +132,9 @@ where
                 let hint = self.operation.run(&mut src, &mut dst)?;
                 if hint == 0 {
                     self.finished_frame = true;
+                    if self.single_frame {
+                        self.state = State::Finished;
+                    }
                 }
 
                 src.pos()
@@ -168,6 +180,57 @@ where
     R: BufRead,
     D: Operation,
 {
+    /// Reads everything the operation produces into `buf`.
+    ///
+    /// The default implementation has an awkward ending: when the output
+    /// happens to fill the vector exactly, it doubles the capacity and
+    /// reallocates - copying everything decoded so far - then reads zero bytes
+    /// and truncates back. Probing with a small stack buffer first establishes
+    /// there is nothing left without paying for that. Whether the saving shows
+    /// up depends on the allocator: one that can grow a large block in place
+    /// makes it cheap, one that has to copy does not.
+    ///
+    /// This should be deleted once `Read::read_buf` is stable. std can then
+    /// fill spare capacity without initializing it first, which removes both
+    /// the reallocation and the zeroing this does by hand, and its version
+    /// will be the better one.
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        let start = buf.len();
+        let mut written = start;
+        loop {
+            let result = if written == buf.capacity() {
+                // Check for EOF before growing a full (or empty) vector.
+                let mut probe = [0; 32];
+                self.read(&mut probe).map(|n| {
+                    buf.extend_from_slice(&probe[..n]);
+                    n
+                })
+            } else {
+                // Initialize only one block of spare capacity at a time.
+                // Keep it initialized across short reads so we don't repeatedly
+                // zero the same space. Bounded slices retain streaming behavior.
+                if written == buf.len() {
+                    let chunk = (buf.capacity() - written)
+                        .min(zstd_safe::BLOCKSIZE_MAX as usize);
+                    buf.resize(written + chunk, 0);
+                }
+                self.read(&mut buf[written..])
+            };
+            match result {
+                Ok(0) => {
+                    buf.truncate(written);
+                    return Ok(written - start);
+                }
+                Ok(n) => written += n,
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+                Err(e) => {
+                    buf.truncate(written);
+                    return Err(e);
+                }
+            }
+        }
+    }
+
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         // `Read::read` is specified to return `Ok(0)` for an empty buffer.
         // Without this, the loop below would keep asking the operation to write
@@ -234,6 +297,7 @@ where
                     };
 
                     self.reader.consume(bytes_read);
+                    self.started |= bytes_read > 0;
 
                     if bytes_written > 0 {
                         return Ok(bytes_written);
@@ -287,6 +351,22 @@ mod tests {
             reader.read_to_end(&mut output).unwrap();
         }
         assert_eq!(&output, input);
+    }
+
+    #[test]
+    fn test_noop_read_to_end_appends_across_chunks() {
+        use crate::stream::raw::NoOp;
+
+        let input = vec![42; zstd_safe::BLOCKSIZE_MAX as usize + 17];
+        for spare in [0, 1, input.len(), input.len() + 1] {
+            let mut output = Vec::with_capacity(6 + spare);
+            output.extend_from_slice(b"prefix");
+            let mut reader = Reader::new(&input[..], NoOp);
+            assert_eq!(reader.read_to_end(&mut output).unwrap(), input.len());
+            assert_eq!(&output[..6], b"prefix");
+            assert_eq!(&output[6..], input);
+            assert_eq!(reader.read_to_end(&mut output).unwrap(), 0);
+        }
     }
 
     #[test]

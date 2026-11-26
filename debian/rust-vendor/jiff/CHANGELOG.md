@@ -1,5 +1,103 @@
 # CHANGELOG
 
+0.2.43 (2026-11-11)
+===================
+This release includes a few new minor API additions.
+
+Enhancements:
+
+* [#651](https://github.com/BurntSushi/jiff/issues/651):
+Add `jiff::tz::reset_system_time_zone_cache`.
+* [#653](https://github.com/BurntSushi/jiff/issues/653):
+Expose `relative` builder option on `Span*` types.
+* [#689](https://github.com/BurntSushi/jiff/issues/689):
+Add `jiff_core::tz::posix::ParseError::is_missing_dst_transition_rule`
+predicate.
+
+
+0.2.42 (2026-11-09)
+===================
+This release includes a couple of bug fixes where panics could occur when they
+should not have been. Specifically in `Span::total` and `Span::checked_add`.
+
+Bug fixes:
+
+* [#683](https://github.com/BurntSushi/jiff/issues/683):
+Fix a panic in `Span::checked_add` when an internal addition would overflow
+a `SignedDuration`'s minimum/maximum values.
+* [#685](https://github.com/BurntSushi/jiff/issues/685):
+Fix a panic in `Span::total` when a time zone transition boundary was crossed.
+
+
+0.2.41 (2026-11-08)
+===================
+This release includes a bug fix for time zone transition lookups for timestamps
+before the Unix epoch with a non-zero nanosecond component.
+
+Bug fixes:
+
+* [#678](https://github.com/BurntSushi/jiff/issues/678):
+Fix timezone transition lookup in TZif data for negative timestamps with a
+non-zero nanosecond component.
+
+
+0.2.40 (2026-11-07)
+===================
+This release should help reduce the number of entries Jiff adds to `Cargo.lock`
+by default. This also improves performance for datetime<->timestamp
+conversions.
+
+Enhancements:
+
+* [#643](https://github.com/BurntSushi/jiff/issues/643):
+Don't add `defmt` and its dependencies to `Cargo.lock` when the `defmt`
+feature isn't enabled.
+
+Performance:
+
+* [#640](https://github.com/BurntSushi/jiff/pull/640):
+Add branch-free implementation for part of datetime <-> timestamp conversions.
+
+
+0.2.39 (2026-11-02)
+===================
+This release gathers a smattering of performance improvements and bug fixes.
+
+Enhancements:
+
+* [#646](https://github.com/BurntSushi/jiff/pull/646):
+Added optional `serde` support to `jiff-sqlx`.
+* [#659](https://github.com/BurntSushi/jiff/pull/659):
+Update the Windows time zone names.
+* [#665](https://github.com/BurntSushi/jiff/pull/665):
+Avoid allocating IANA name during a `Zoned::strftime` call.
+* [#666](https://github.com/BurntSushi/jiff/pull/666):
+Avoid a second offset lookup when adding calendar units.
+
+Bug fixes:
+
+* [#645](https://github.com/BurntSushi/jiff/issues/645):
+Fix `Timestamp::from_nanosecond` panic on out-of-range input.
+* [#649](https://github.com/BurntSushi/jiff/issues/649):
+Fix optional deserializers dropping null under `#[serde(flatten)]`.
+* [#652](https://github.com/BurntSushi/jiff/issues/652):
+Tweak "lossless" wording for round-tripping `Zoned` values.
+* [#654](https://github.com/BurntSushi/jiff/issues/654):
+Fixes a panic when printing some very large durations.
+* [#660](https://github.com/BurntSushi/jiff/issues/660):
+Fixes a bug where parsing some very large spans gave an incorrect result.
+* [#668](https://github.com/BurntSushi/jiff/issues/668):
+Fixes a panic in `Span::total` for a zero span with a calendar unit.
+
+
+0.2.38 (2026-10-06)
+===================
+This release updates Jiff's bundled copy of the [IANA Time Zone Database]
+to `2026e`. See the [`2026e` release announcement] for more details.
+
+[`2026e` release announcement]: https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/VXIA4AU73OQL3OZ3ZBZHWIASIIVBGUJV/
+
+
 0.2.37 (2026-09-12)
 ===================
 This is a redux release of `0.2.36` that fixes a compilation bug.

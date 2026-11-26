@@ -13,12 +13,13 @@ version = "0.3.31"
 
 [dependencies.wasm-bindgen]
 default-features = false
-version = "=0.2.129"
+version = "=0.2.130"
 
 [features]
 default = ["std", "unsafe-eval"]
 futures-core-03-stream = ["dep:futures-util", "dep:futures-core"]
 std = ["wasm-bindgen/std", "futures-util/std"]
+temporal = []
 unsafe-eval = []
 
 [lib]
@@ -57,7 +58,7 @@ name = "js-sys"
 readme = "README.md"
 repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys"
 rust-version = "1.81"
-version = "0.3.106"
+version = "0.3.107"
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies.futures-channel]
 version = "0.3"

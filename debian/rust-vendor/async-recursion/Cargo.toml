@@ -9,7 +9,7 @@ version = "1.0"
 [dependencies.syn]
 default-features = false
 features = ["full", "visit-mut", "parsing", "printing", "proc-macro", "clone-impls"]
-version = "2.0"
+version = "3.0"
 
 [dev-dependencies.futures-executor]
 version = "0.3"
@@ -25,6 +25,11 @@ path = "src/lib.rs"
 
 [package]
 authors = ["Robert Usher <266585+dcchut@users.noreply.github.com>"]
+autobenches = false
+autobins = false
+autoexamples = false
+autolib = false
+autotests = false
 description = "Recursion for async functions"
 documentation = "https://docs.rs/async-recursion"
 edition = "2018"
@@ -32,4 +37,5 @@ license = "MIT OR Apache-2.0"
 name = "async-recursion"
 readme = "README.md"
 repository = "https://github.com/dcchut/async-recursion"
-version = "1.1.1"
+rust-version = "1.71"
+version = "1.2.0"

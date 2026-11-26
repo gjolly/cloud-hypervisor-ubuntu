@@ -13,13 +13,15 @@ use std::mem::{self, ManuallyDrop};
 use std::os::unix::io::{AsRawFd, FromRawFd, RawFd};
 use std::os::unix::prelude::FileExt;
 use std::path::{Path, PathBuf};
+#[cfg(feature = "vfio_cdev")]
+use std::sync::OnceLock;
 use std::sync::{Arc, Mutex};
 
 use byteorder::{ByteOrder, NativeEndian};
 #[cfg(feature = "vfio_cdev")]
 use iommufd_bindings::*;
 #[cfg(feature = "vfio_cdev")]
-use iommufd_ioctls::{AttachHwpt, IommuFd};
+use iommufd_ioctls::{AttachHwpt, IommuFd, IommufdIoas};
 use log::{debug, error, warn};
 use vfio_bindings::bindings::vfio::*;
 use vm_memory::{Address, GuestMemoryBackend, GuestMemoryRegion, MemoryRegionAddress};
@@ -678,9 +680,7 @@ impl AsRawFd for VfioGroup {
 #[cfg(feature = "vfio_cdev")]
 pub struct VfioIommufd {
     pub(crate) iommufd: Arc<IommuFd>,
-    pub(crate) ioas_id: u32,
-    // True when we allocated the IOAS and must destroy it on drop
-    owns_ioas: bool,
+    pub(crate) ioas: Arc<IommufdIoas>,
     common: VfioCommon,
 }
 
@@ -691,36 +691,23 @@ impl VfioIommufd {
     ///
     /// # Arguments
     /// * `iommufd`: the iommufd to be bound with the VFIO device
-    /// * `ioas_id`: the IOAS id to be bound with the VFIO device
+    /// * `ioas`: the IOAS to be bound with the VFIO device
     /// * `device_fd`: An optional file handle of the hypervisor VFIO device.
     pub fn new(
         iommufd: Arc<IommuFd>,
-        ioas_id: Option<u32>,
+        ioas: Option<Arc<IommufdIoas>>,
         device_fd: Option<VfioContainerDeviceHandle>,
     ) -> Result<Self> {
-        let owns_ioas = ioas_id.is_none();
-        let ioas_id = match ioas_id {
-            Some(ioas_id) => ioas_id,
+        let ioas = match ioas {
+            Some(ioas) => ioas,
             None => {
-                let mut alloc_data = iommu_ioas_alloc {
-                    size: mem::size_of::<iommu_ioas_alloc>() as u32,
-                    flags: 0,
-                    out_ioas_id: 0,
-                };
-
-                iommufd
-                    .as_ref()
-                    .alloc_iommu_ioas(&mut alloc_data)
-                    .map_err(VfioError::NewVfioIommufd)?;
-
-                alloc_data.out_ioas_id
+                Arc::new(IommufdIoas::new(Arc::clone(&iommufd)).map_err(VfioError::NewVfioIommufd)?)
             }
         };
 
         let vfio_iommufd = VfioIommufd {
             iommufd,
-            ioas_id,
-            owns_ioas,
+            ioas,
             common: VfioCommon { device_fd },
         };
 
@@ -733,8 +720,8 @@ impl VfioIommufd {
     }
 
     /// The IOAS devices are bound against.
-    pub fn ioas_id(&self) -> u32 {
-        self.ioas_id
+    pub fn ioas(&self) -> &Arc<IommufdIoas> {
+        &self.ioas
     }
 
     /// Map a region of user space memory (e.g. guest memory) into an IO
@@ -771,7 +758,7 @@ impl VfioIommufd {
             flags: iommufd_ioas_map_flags_IOMMU_IOAS_MAP_READABLE
                 | iommufd_ioas_map_flags_IOMMU_IOAS_MAP_WRITEABLE
                 | iommufd_ioas_map_flags_IOMMU_IOAS_MAP_FIXED_IOVA,
-            ioas_id: self.ioas_id,
+            ioas_id: self.ioas.id(),
             __reserved: 0,
             user_va: user_addr as _,
             length: length.try_into().unwrap(),
@@ -793,7 +780,7 @@ impl VfioIommufd {
     pub fn vfio_dma_unmap(&self, iova: u64, length: usize) -> Result<()> {
         let mut dma_unmap = iommu_ioas_unmap {
             size: mem::size_of::<iommu_ioas_unmap>() as u32,
-            ioas_id: self.ioas_id,
+            ioas_id: self.ioas.id(),
             iova,
             length: u64::try_from(length).unwrap(),
         };
@@ -807,27 +794,6 @@ impl VfioIommufd {
         }
 
         Ok(())
-    }
-}
-
-#[cfg(feature = "vfio_cdev")]
-impl Drop for VfioIommufd {
-    fn drop(&mut self) {
-        // Destroy the IOAS we allocated so a long-lived (externally
-        // supplied) iommufd does not accumulate orphan IOAS objects.
-        // By the time Drop runs, the `Arc<dyn VfioOps>` chain has
-        // already dropped every `VfioDevice`, each of which detached
-        // itself from this IOAS, so the kernel refcount is back to 1
-        // and IOMMU_DESTROY won't return -EBUSY. The destroy implicitly
-        // unmaps any remaining mappings too.
-        if self.owns_ioas {
-            if let Err(e) = self.iommufd.destroy_iommu_object(self.ioas_id) {
-                error!(
-                    "Failed to destroy IOAS {} on VfioIommufd drop: {}",
-                    self.ioas_id, e
-                );
-            }
-        }
     }
 }
 
@@ -1220,6 +1186,8 @@ pub struct VfioDevice {
     pub(crate) migration_data_fd: Mutex<Option<File>>,
     pub(crate) dma_logging_started: Mutex<bool>,
     pub(crate) iommufd_dev_id: Option<u32>,
+    #[cfg(feature = "vfio_cdev")]
+    pub(crate) dma_buf: OnceLock<bool>,
 }
 
 /// Remaining migration data reported by the kernel during precopy.
@@ -1229,6 +1197,16 @@ pub struct PrecopyInfo {
     pub initial_bytes: u64,
     /// Bytes of dirty state that have accumulated since precopy started.
     pub dirty_bytes: u64,
+}
+
+/// Range of a VFIO device region.
+#[cfg(feature = "vfio_cdev")]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct VfioRegionDmaRange {
+    /// Offset from the start of the region.
+    pub offset: u64,
+    /// Length of the range in bytes.
+    pub length: u64,
 }
 
 /// IOVA range tracked or reported by VFIO DMA logging.
@@ -1289,6 +1267,7 @@ impl VfioDevice {
             flags: 0,
             iommufd: vfio_iommufd.iommufd.as_raw_fd(),
             out_devid: 0,
+            token_uuid_ptr: 0,
         };
         vfio_syscall::bind_device_iommufd(device, &mut bind)?;
 
@@ -1301,7 +1280,7 @@ impl VfioDevice {
         let mut attach_data = vfio_device_attach_iommufd_pt {
             argsz: mem::size_of::<vfio_device_attach_iommufd_pt>() as u32,
             flags: 0,
-            pt_id: vfio_iommufd.ioas_id,
+            pt_id: vfio_iommufd.ioas.id(),
             pasid: 0,
         };
         vfio_syscall::attach_device_iommufd_pt(device, &mut attach_data)?;
@@ -1370,6 +1349,8 @@ impl VfioDevice {
             migration_data_fd: Mutex::new(None),
             dma_logging_started: Mutex::new(false),
             iommufd_dev_id,
+            #[cfg(feature = "vfio_cdev")]
+            dma_buf: OnceLock::new(),
         })
     }
 
@@ -1412,6 +1393,8 @@ impl VfioDevice {
             migration_data_fd: Mutex::new(None),
             dma_logging_started: Mutex::new(false),
             iommufd_dev_id,
+            #[cfg(feature = "vfio_cdev")]
+            dma_buf: OnceLock::new(),
         })
     }
 
@@ -1896,6 +1879,67 @@ impl VfioDevice {
         }
     }
 
+    /// Check for dma-buf support
+    #[cfg(feature = "vfio_cdev")]
+    fn supports_dma_buf(&self) -> bool {
+        *self.dma_buf.get_or_init(|| {
+            let mut feature_buf = vec_with_array_field::<vfio_device_feature, u8>(0);
+            feature_buf[0].argsz = mem::size_of::<vfio_device_feature>() as u32;
+            feature_buf[0].flags =
+                VFIO_DEVICE_FEATURE_PROBE | VFIO_DEVICE_FEATURE_GET | VFIO_DEVICE_FEATURE_DMA_BUF;
+
+            let supported = vfio_syscall::device_feature(self, &mut feature_buf[0]).is_ok();
+            debug!("dma-buf export supported: {}", supported);
+            supported
+        })
+    }
+
+    /// Export device memory ranges into a dma-buf file descriptor
+    #[cfg(feature = "vfio_cdev")]
+    pub fn export_dma_buf(
+        &self,
+        region_index: u32,
+        ranges: &[VfioRegionDmaRange],
+        open_flags: u32,
+    ) -> Result<Option<File>> {
+        if !self.supports_dma_buf() {
+            return Ok(None);
+        }
+
+        if ranges.is_empty() {
+            return Err(VfioError::VfioDmaBufNoRange);
+        }
+
+        let payload = mem::size_of::<vfio_device_feature_dma_buf>()
+            + ranges.len() * mem::size_of::<vfio_region_dma_range>();
+        let mut feature_buf = vec_with_array_field::<vfio_device_feature, u8>(payload);
+        feature_buf[0].argsz = (mem::size_of::<vfio_device_feature>() + payload) as u32;
+        feature_buf[0].flags = VFIO_DEVICE_FEATURE_GET | VFIO_DEVICE_FEATURE_DMA_BUF;
+
+        // SAFETY: vec_with_array_field reserved `payload` bytes right after
+        // the header, which is what the header and the ranges occupy.
+        unsafe {
+            let hdr = feature_buf[0].data.as_mut_ptr() as *mut vfio_device_feature_dma_buf;
+            (*hdr).region_index = region_index;
+            (*hdr).open_flags = open_flags;
+            (*hdr).flags = 0;
+            (*hdr).nr_ranges = ranges.len() as u32;
+
+            let mut entry = hdr.add(1) as *mut vfio_region_dma_range;
+            for range in ranges {
+                (*entry).offset = range.offset;
+                (*entry).length = range.length;
+                entry = entry.add(1);
+            }
+        }
+
+        let fd = vfio_syscall::device_feature_fd(self, &mut feature_buf[0])?;
+
+        // SAFETY: the kernel answered with a file descriptor it no longer
+        // owns.
+        Ok(Some(unsafe { File::from_raw_fd(fd) }))
+    }
+
     /// Set the device migration state.
     ///
     /// Transitions into a streaming state (PRE_COPY, PRE_COPY_P2P, STOP_COPY,
@@ -2354,6 +2398,8 @@ mod tests {
             migration_data_fd: Mutex::new(None),
             dma_logging_started: Mutex::new(false),
             iommufd_dev_id: None,
+            #[cfg(feature = "vfio_cdev")]
+            dma_buf: OnceLock::new(),
         }
     }
 

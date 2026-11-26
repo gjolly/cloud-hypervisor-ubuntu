@@ -51,7 +51,7 @@ name = "async-lock"
 readme = "README.md"
 repository = "https://github.com/smol-rs/async-lock"
 rust-version = "1.85"
-version = "3.4.2"
+version = "3.5.0"
 
 [target."cfg(loom)".dependencies.loom]
 optional = true

@@ -1833,9 +1833,9 @@ impl Span {
     ) -> Result<Span, Error> {
         assert!(unit <= Unit::Week);
         let self_duration = self.to_invariant_duration();
-        // OK because maximal invariant `Span` is way below maximal
-        // `SignedDuration`. Doubling it can never overflow.
-        let sum = self_duration + rhs_duration;
+        let sum = self_duration
+            .checked_add(rhs_duration)
+            .ok_or_else(|| b::SignedDurationSeconds::error())?;
         Span::from_invariant_duration(unit, sum)
     }
 
@@ -4095,6 +4095,75 @@ pub struct SpanArithmetic<'a> {
 }
 
 impl<'a> SpanArithmetic<'a> {
+    /// Set the relative datetime to use when adding or subtracting a span.
+    ///
+    /// A relative datetime is only required when calendar units (units greater
+    /// than hours) are involved. A relative datetime is required when calendar
+    /// units are used because the duration of a particular calendar unit (like
+    /// 1 month or 1 year) is variable and depends on the date. For example,
+    /// 1 month from 2024-01-01 is 31 days, but 1 month from 2024-02-01 is 29
+    /// days.
+    ///
+    /// A relative datetime is provided by anything that implements
+    /// `Into<SpanRelativeTo>`. There are a few convenience trait
+    /// implementations provided:
+    ///
+    /// * `From<&Zoned> for SpanRelativeTo` uses a zone aware datetime to do
+    /// rounding. In this case, rounding will take time zone transitions into
+    /// account. In particular, when using a zoned relative datetime, not all
+    /// days are necessarily 24 hours.
+    /// * `From<civil::DateTime> for SpanRelativeTo` uses a civil datetime. In
+    /// this case, all days will be considered 24 hours long.
+    /// * `From<civil::Date> for SpanRelativeTo` uses a civil date. In this
+    /// case, all days will be considered 24 hours long.
+    ///
+    /// Note that one can impose 24-hour days without providing a reference
+    /// date via [`SpanRelativeTo::days_are_24_hours`].
+    ///
+    /// # Errors
+    ///
+    /// If the span involves a calendar unit (units bigger than hours) and no
+    /// relative datetime is provided, then this configuration will lead to
+    /// an error when used with [`Span::checked_add`] or [`Span::checked_sub`].
+    ///
+    /// # Example
+    ///
+    /// This example shows very precisely how a DST transition can impact the
+    /// length of a single day. For example, consider the day `2024-11-03`
+    /// in `America/New_York`. On this day, the 1 o'clock hour was repeated,
+    /// making the day 25 hours long. This will be taken into account when
+    /// performing arithmetic if a zoned datetime is provided:
+    ///
+    /// ```
+    /// use jiff::{SpanArithmetic, ToSpan, Zoned};
+    ///
+    /// let zdt = "2024-11-02T00-04[America/New_York]".parse::<Zoned>()?;
+    /// let add = SpanArithmetic::from(25.hours()).relative(&zdt);
+    /// assert_eq!(1.day().checked_add(add)?, 2.days().fieldwise());
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// The same concept applies to civil dates as well, since both years and
+    /// months can be of varying lengths:
+    ///
+    /// ```
+    /// use jiff::{civil, SpanArithmetic, ToSpan};
+    ///
+    /// let date = civil::date(2024, 1, 1);
+    /// let add = SpanArithmetic::from(29.days()).relative(date);
+    /// assert_eq!(1.month().checked_add(add)?, 2.months().fieldwise());
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[inline]
+    pub fn relative<R: Into<SpanRelativeTo<'a>>>(
+        self,
+        relative: R,
+    ) -> SpanArithmetic<'a> {
+        SpanArithmetic { relative: Some(relative.into()), ..self }
+    }
+
     /// This is a convenience function for setting the relative option on
     /// this configuration to [`SpanRelativeTo::days_are_24_hours`].
     ///
@@ -4131,14 +4200,6 @@ impl<'a> SpanArithmetic<'a> {
 }
 
 impl<'a> SpanArithmetic<'a> {
-    #[inline]
-    fn relative<R: Into<SpanRelativeTo<'a>>>(
-        self,
-        relative: R,
-    ) -> SpanArithmetic<'a> {
-        SpanArithmetic { relative: Some(relative.into()), ..self }
-    }
-
     #[inline]
     fn checked_add(self, span1: Span) -> Result<Span, Error> {
         match self.duration.to_signed()? {
@@ -4334,6 +4395,79 @@ pub struct SpanCompare<'a> {
 }
 
 impl<'a> SpanCompare<'a> {
+    /// Set the relative datetime to use when comparing spans.
+    ///
+    /// A relative datetime is only required when calendar units (units greater
+    /// than hours) are involved. A relative datetime is required when calendar
+    /// units are used because the duration of a particular calendar unit (like
+    /// 1 month or 1 year) is variable and depends on the date. For example,
+    /// 1 month from 2024-01-01 is 31 days, but 1 month from 2024-02-01 is 29
+    /// days.
+    ///
+    /// A relative datetime is provided by anything that implements
+    /// `Into<SpanRelativeTo>`. There are a few convenience trait
+    /// implementations provided:
+    ///
+    /// * `From<&Zoned> for SpanRelativeTo` uses a zone aware datetime to do
+    /// rounding. In this case, rounding will take time zone transitions into
+    /// account. In particular, when using a zoned relative datetime, not all
+    /// days are necessarily 24 hours.
+    /// * `From<civil::DateTime> for SpanRelativeTo` uses a civil datetime. In
+    /// this case, all days will be considered 24 hours long.
+    /// * `From<civil::Date> for SpanRelativeTo` uses a civil date. In this
+    /// case, all days will be considered 24 hours long.
+    ///
+    /// Note that one can impose 24-hour days without providing a reference
+    /// date via [`SpanRelativeTo::days_are_24_hours`].
+    ///
+    /// # Errors
+    ///
+    /// If the span involves a calendar unit (units bigger than hours) and no
+    /// relative datetime is provided, then this configuration will lead to
+    /// an error when used with [`Span::compare`].
+    ///
+    /// # Example
+    ///
+    /// This example shows very precisely how a DST transition can impact the
+    /// length of a single day. For example, consider the day `2024-11-03`
+    /// in `America/New_York`. On this day, the 1 o'clock hour was repeated,
+    /// making the day 25 hours long. This will be taken into account when
+    /// comparing two spans if a zoned datetime is provided:
+    ///
+    /// ```
+    /// use jiff::{SpanCompare, ToSpan, Zoned};
+    ///
+    /// let zdt = "2024-11-03T00-04[America/New_York]".parse::<Zoned>()?;
+    /// let cmp = SpanCompare::from(25.hours()).relative(&zdt);
+    /// assert_eq!(1.day().compare(cmp)?, core::cmp::Ordering::Equal);
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// The same concept applies to civil dates as well, since both years and
+    /// months can be of varying lengths:
+    ///
+    /// ```
+    /// use std::cmp::Ordering::Equal;
+    ///
+    /// use jiff::{civil::date, SpanCompare, ToSpan};
+    ///
+    /// let cmp = SpanCompare::from(29.days()).relative(date(2024, 2, 1));
+    /// assert_eq!(1.month().compare(cmp)?, Equal);
+    /// // One can use `From` impls to make this more convenient:
+    /// assert_eq!(1.month().compare((31.days(), date(2024, 1, 1)))?, Equal);
+    /// assert_eq!(1.month().compare((30.days(), date(2024, 11, 1)))?, Equal);
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[inline]
+    pub fn relative<R: Into<SpanRelativeTo<'a>>>(
+        self,
+        relative: R,
+    ) -> SpanCompare<'a> {
+        SpanCompare { relative: Some(relative.into()), ..self }
+    }
+
     /// This is a convenience function for setting the relative option on
     /// this configuration to [`SpanRelativeTo::days_are_24_hours`].
     ///
@@ -4373,14 +4507,6 @@ impl<'a> SpanCompare<'a> {
     #[inline]
     fn new(span: Span) -> SpanCompare<'static> {
         SpanCompare { span, relative: None }
-    }
-
-    #[inline]
-    fn relative<R: Into<SpanRelativeTo<'a>>>(
-        self,
-        relative: R,
-    ) -> SpanCompare<'a> {
-        SpanCompare { relative: Some(relative.into()), ..self }
     }
 
     fn compare(self, span: Span) -> Result<Ordering, Error> {
@@ -4565,6 +4691,78 @@ pub struct SpanTotal<'a> {
 }
 
 impl<'a> SpanTotal<'a> {
+    /// Set the relative datetime to use when converting a span to a float
+    /// in terms of a specific unit.
+    ///
+    /// A relative datetime is only required when calendar units (units greater
+    /// than hours) are involved. A relative datetime is required when calendar
+    /// units are used because the duration of a particular calendar unit (like
+    /// 1 month or 1 year) is variable and depends on the date. For example,
+    /// 1 month from 2024-01-01 is 31 days, but 1 month from 2024-02-01 is 29
+    /// days.
+    ///
+    /// A relative datetime is provided by anything that implements
+    /// `Into<SpanRelativeTo>`. There are a few convenience trait
+    /// implementations provided:
+    ///
+    /// * `From<&Zoned> for SpanRelativeTo` uses a zone aware datetime to do
+    /// rounding. In this case, rounding will take time zone transitions into
+    /// account. In particular, when using a zoned relative datetime, not all
+    /// days are necessarily 24 hours.
+    /// * `From<civil::DateTime> for SpanRelativeTo` uses a civil datetime. In
+    /// this case, all days will be considered 24 hours long.
+    /// * `From<civil::Date> for SpanRelativeTo` uses a civil date. In this
+    /// case, all days will be considered 24 hours long.
+    ///
+    /// Note that one can impose 24-hour days without providing a reference
+    /// date via [`SpanRelativeTo::days_are_24_hours`].
+    ///
+    /// # Errors
+    ///
+    /// If the span involves a calendar unit (units bigger than hours) and no
+    /// relative datetime is provided, then this configuration will lead to
+    /// an error when used with [`Span::total`].
+    ///
+    /// # Example
+    ///
+    /// This example shows very precisely how a DST transition can impact the
+    /// length of a single day. For example, consider the day `2024-11-03`
+    /// in `America/New_York`. On this day, the 1 o'clock hour was repeated,
+    /// making the day 25 hours long. This will be taken into account when
+    /// computing the total span as a float when a zoned datetime is provided:
+    ///
+    /// ```
+    /// use jiff::{SpanTotal, ToSpan, Unit, Zoned};
+    ///
+    /// let zdt = "2024-11-03T00-04[America/New_York]".parse::<Zoned>()?;
+    /// let total = SpanTotal::from(Unit::Hour).relative(&zdt);
+    /// assert_eq!(1.day().total(total)?, 25.0);
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    ///
+    /// The same concept applies to civil dates as well, since both years and
+    /// months can be of varying lengths:
+    ///
+    /// ```
+    /// use jiff::{civil::date, SpanTotal, ToSpan, Unit};
+    ///
+    /// let total = SpanTotal::from(Unit::Day).relative(date(2024, 2, 1));
+    /// assert_eq!(1.month().total(total)?, 29.0);
+    /// // One can use `From` impls to make this more convenient:
+    /// assert_eq!(1.month().total((Unit::Day, date(2024, 1, 1)))?, 31.0);
+    /// assert_eq!(1.month().total((Unit::Day, date(2024, 11, 1)))?, 30.0);
+    ///
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[inline]
+    pub fn relative<R: Into<SpanRelativeTo<'a>>>(
+        self,
+        relative: R,
+    ) -> SpanTotal<'a> {
+        SpanTotal { relative: Some(relative.into()), ..self }
+    }
+
     /// This is a convenience function for setting the relative option on
     /// this configuration to [`SpanRelativeTo::days_are_24_hours`].
     ///
@@ -4612,14 +4810,6 @@ impl<'a> SpanTotal<'a> {
         SpanTotal { unit, relative: None }
     }
 
-    #[inline]
-    fn relative<R: Into<SpanRelativeTo<'a>>>(
-        self,
-        relative: R,
-    ) -> SpanTotal<'a> {
-        SpanTotal { relative: Some(relative.into()), ..self }
-    }
-
     fn total(self, span: Span) -> Result<f64, Error> {
         let max_unit = self.unit.max(span.largest_unit());
         let relative = match self.relative {
@@ -4641,6 +4831,12 @@ impl<'a> SpanTotal<'a> {
 
         assert!(self.unit >= Unit::Day);
         let sign = relspan.span.get_sign();
+        // A zero span has no direction in which to measure the length of
+        // `self.unit` below, so `unit_start_and_end` would be asked to add
+        // zero units and fail its assertion. The total is always zero anyway.
+        if sign.is_zero() {
+            return Ok(0.0);
+        }
         let (relative_start, relative_end) = match relspan.kind {
             RelativeSpanKind::Civil { start, end } => {
                 let start = Relative::Civil(start);
@@ -5015,7 +5211,7 @@ impl<'a> SpanRound<'a> {
     /// Set the relative datetime to use when rounding a span.
     ///
     /// A relative datetime is only required when calendar units (units greater
-    /// than days) are involved. This includes having calendar units in the
+    /// than hours) are involved. This includes having calendar units in the
     /// original span, or calendar units in the configured smallest or largest
     /// unit. A relative datetime is required when calendar units are used
     /// because the duration of a particular calendar unit (like 1 month or 1
@@ -5049,7 +5245,7 @@ impl<'a> SpanRound<'a> {
     /// This example shows very precisely how a DST transition can impact
     /// rounding and re-balancing. For example, consider the day `2024-11-03`
     /// in `America/New_York`. On this day, the 1 o'clock hour was repeated,
-    /// making the day 24 hours long. This will be taken into account when
+    /// making the day 25 hours long. This will be taken into account when
     /// rounding if a zoned datetime is provided as a reference point:
     ///
     /// ```
@@ -6577,6 +6773,50 @@ mod tests {
         assert_eq!(total, 3.7944444444444443);
     }
 
+    // A zero span used to panic when totaled in a calendar unit relative to
+    // a date, since the span's sign is zero and so the length of the unit
+    // couldn't be measured.
+    #[test]
+    fn test_total_zero() {
+        if crate::tz::db().is_definitively_empty() {
+            return;
+        }
+
+        let d = date(2023, 10, 9);
+        let dt = d.at(0, 0, 0, 0);
+        let zdt = dt.in_tz("America/New_York").unwrap();
+        for unit in [Unit::Year, Unit::Month, Unit::Week, Unit::Day] {
+            assert_eq!(Span::new().total((unit, d)).unwrap(), 0.0);
+            assert_eq!(Span::new().total((unit, dt)).unwrap(), 0.0);
+            assert_eq!(Span::new().total((unit, &zdt)).unwrap(), 0.0);
+        }
+        assert_eq!(d.since(d).unwrap().total((Unit::Day, d)).unwrap(), 0.0);
+    }
+
+    #[test]
+    fn test_round_zero() {
+        if crate::tz::db().is_definitively_empty() {
+            return;
+        }
+
+        let d = date(2023, 10, 9);
+        let dt = d.at(0, 0, 0, 0);
+        let zdt = dt.in_tz("America/New_York").unwrap();
+        for smallest in [Unit::Year, Unit::Month, Unit::Week, Unit::Day] {
+            let opts = SpanRound::new().smallest(smallest);
+            span_eq!(
+                Span::new().round(opts.relative(d)).unwrap(),
+                Span::new()
+            );
+            span_eq!(
+                Span::new().round(opts.relative(&zdt)).unwrap(),
+                Span::new()
+            );
+        }
+        let opts = SpanRound::new().smallest(Unit::Hour).largest(Unit::Day);
+        span_eq!(Span::new().round(opts.relative(&zdt)).unwrap(), Span::new());
+    }
+
     #[test]
     fn test_compare() {
         if crate::tz::db().is_definitively_empty() {
@@ -7198,6 +7438,145 @@ mod tests {
                 709_551_614,
             ),
         );
+    }
+
+    /// This is a regression test for a case where adding a duration to a
+    /// `Span` could panic if there was an `i64` overflow.
+    ///
+    /// Ref: https://github.com/BurntSushi/jiff/issues/683
+    #[test]
+    fn overflow_i64_signed_duration() {
+        const MIN: SignedDuration = SignedDuration::MIN;
+        const MAX: SignedDuration = SignedDuration::MAX;
+
+        let span = 1.nanosecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.microsecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.millisecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.second();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.minute();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.hour();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_add(MIN).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+        assert!(span.checked_sub(MIN).is_err());
+
+        let span = 1.day();
+        assert!(span
+            .checked_add(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_add(SpanArithmetic::from(MIN).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MIN).days_are_24_hours())
+            .is_err());
+
+        let span = 1.week();
+        assert!(span
+            .checked_add(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_add(SpanArithmetic::from(MIN).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MIN).days_are_24_hours())
+            .is_err());
+    }
+
+    /// This is a regression test for a case where adding a duration to a
+    /// `Span` could panic if there was an `i64` overflow.
+    ///
+    /// Ref: https://github.com/BurntSushi/jiff/issues/683
+    #[test]
+    fn overflow_i64_unsigned_duration() {
+        const MAX: UnsignedDuration = UnsignedDuration::MAX;
+
+        let span = 1.nanosecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.microsecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.millisecond();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.second();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.minute();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.hour();
+        assert!(span.checked_add(MAX).is_err());
+        assert!(span.checked_sub(MAX).is_err());
+
+        let span = 1.day();
+        assert!(span
+            .checked_add(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+
+        let span = 1.week();
+        assert!(span
+            .checked_add(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+        assert!(span
+            .checked_sub(SpanArithmetic::from(MAX).days_are_24_hours())
+            .is_err());
+    }
+
+    /// Ref: https://github.com/BurntSushi/jiff/issues/685
+    #[test]
+    fn span_total_minutes_to_days_dst() {
+        if crate::tz::db().is_definitively_empty() {
+            return;
+        }
+
+        let zdt = date(2024, 11, 3)
+            .at(1, 50, 0, 0)
+            .in_tz("America/New_York")
+            .unwrap();
+        let float = 10.minutes().total((Unit::Day, &zdt)).unwrap();
+        // The next calendar day is 25 elapsed hours after zdt.
+        assert_eq!(float, 10.0 / (25.0 * 60.0));
     }
 
     #[test]

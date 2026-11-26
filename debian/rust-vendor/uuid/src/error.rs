@@ -59,7 +59,7 @@ pub(crate) enum RequestedUuid {
 impl<'a> InvalidUuid<'a> {
     /// Converts the lightweight error type into detailed diagnostics.
     pub fn into_err(self) -> Error {
-        if self.0.len() == 0 || self.0.len() > 45 {
+        if self.0.is_empty() || self.0.len() > 45 {
             // Don't waste time looking at strings that may be enormous
             return Error(ErrorKind::ParseLength { len: self.0.len() });
         }
@@ -87,10 +87,11 @@ impl<'a> InvalidUuid<'a> {
                     return Error(ErrorKind::ParseChar { character, index });
                 }
             }
-            (
-                RequestedUuid::Any | RequestedUuid::Urn,
-                [b'u', b'r', b'n', b':', b'u', b'u', b'i', b'd', b':', ..],
-            ) => ("urn:uuid:".len()..self.0.len(), RequestedUuid::Urn),
+            (RequestedUuid::Any | RequestedUuid::Urn, bytes)
+                if bytes.len() >= 9 && bytes[..9].eq_ignore_ascii_case(b"urn:uuid:") =>
+            {
+                ("urn:uuid:".len()..self.0.len(), RequestedUuid::Urn)
+            }
             (RequestedUuid::Urn, _) => {
                 return Error(ErrorKind::ParseChar {
                     character: input_str.chars().next().unwrap(),

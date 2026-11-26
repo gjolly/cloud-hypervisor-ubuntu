@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.63"
 name = "io-uring"
-version = "0.7.15"
+version = "0.7.16"
 authors = ["quininer <quininer@live.com>"]
 build = "build.rs"
 autolib = false

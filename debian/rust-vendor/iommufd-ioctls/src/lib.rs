@@ -26,6 +26,8 @@ pub enum IommufdError {
     IommuIoasAlloc(#[source] SysError),
     #[error("failed to map an IOVA range to the IOAS: {0}")]
     IommuIoasMap(#[source] SysError),
+    #[error("failed to map a file into the IOAS: {0}")]
+    IommuIoasMapFile(#[source] SysError),
     #[error("failed to unmap an IOVA range from the IOAS: {0}")]
     IommuIoasUnmap(#[source] SysError),
     #[error("failed to allocate HWPT: {0}")]
@@ -54,8 +56,6 @@ pub enum IommufdError {
     UnsupportedIommu(iommu_hw_info_type),
     #[error("the data does not match the backing IOMMU: {0:?}")]
     IommuTypeMismatch(IommuKind),
-    #[error("S1 HWPT already allocated with for the given vDevice: {0}")]
-    S1HwptAlreadyAllocated(u32),
     #[error("failed to attach the device to a page table: {0}")]
     AttachHwpt(#[source] io::Error),
 }

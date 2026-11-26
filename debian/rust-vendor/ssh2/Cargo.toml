@@ -5,7 +5,7 @@ version = "2"
 version = "0.2"
 
 [dependencies.libssh2-sys]
-version = "0.3.2"
+version = "0.3.4"
 
 [dependencies.parking_lot]
 version = "0.12"
@@ -32,10 +32,10 @@ Bindings to libssh2 for interacting with SSH servers and executing remote
 commands, forwarding local ports, etc.
 """
 documentation = "https://docs.rs/ssh2"
-homepage = "https://github.com/alexcrichton/ssh2-rs"
+homepage = "https://github.com/rust-lang/ssh2-rs"
 keywords = ["ssh"]
 license = "MIT OR Apache-2.0"
 name = "ssh2"
 readme = "README.md"
-repository = "https://github.com/alexcrichton/ssh2-rs"
-version = "0.9.6"
+repository = "https://github.com/rust-lang/ssh2-rs"
+version = "0.9.7"

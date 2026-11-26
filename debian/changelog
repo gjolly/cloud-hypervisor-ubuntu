@@ -1,6 +1,7 @@
 cloud-hypervisor (55.0-0ubuntu1) tenacious; urgency=medium
 
   * Release v55.0.
+  * d/rust-vendor: re-create vendor directory to match the new version.
 
  -- Gauthier Jolly <gauthier.jolly@canonical.com>  Mon, 23 Nov 2026 10:16:57 +0100
 

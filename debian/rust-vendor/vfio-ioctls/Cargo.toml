@@ -12,7 +12,7 @@
 [package]
 edition = "2018"
 name = "vfio-ioctls"
-version = "0.9.1"
+version = "0.10.0"
 authors = [
     "The Cloud Hypervisor Authors",
     "Liu Jiang <gerry@linux.alibaba.com>",
@@ -61,7 +61,7 @@ version = "0.2.0"
 optional = true
 
 [dependencies.iommufd-ioctls]
-version = "0.3.1"
+version = "0.4.0"
 optional = true
 
 [dependencies.kvm-bindings]
@@ -94,7 +94,7 @@ optional = true
 version = "2.0.16"
 
 [dependencies.vfio-bindings]
-version = "=0.6.3"
+version = "=0.7.0"
 
 [dependencies.vm-memory]
 version = "0.18"

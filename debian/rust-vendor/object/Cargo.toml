@@ -21,12 +21,12 @@ version = "1"
 default-features = false
 features = ["default-hasher"]
 optional = true
-version = "0.15.0"
+version = "0.17.0"
 
 [dependencies.indexmap]
 default-features = false
 optional = true
-version = "2.0"
+version = "2.14"
 
 [dependencies.memchr]
 default-features = false
@@ -34,15 +34,15 @@ version = "2.4.1"
 
 [dependencies.ruzstd]
 optional = true
-version = "0.8.1"
+version = "0.9.0"
 
 [dependencies.wasmparser]
 default-features = false
 optional = true
-version = "0.236.0"
+version = "0.255.0"
 
 [features]
-all = ["read", "write", "build", "std", "compression", "wasm"]
+all = ["read", "write", "build", "std", "compression", "names", "wasm"]
 archive = []
 build = ["build_core", "write_std", "elf"]
 build_core = ["read_core", "write_core"]
@@ -50,17 +50,19 @@ cargo-all = []
 coff = []
 compression = ["dep:flate2", "dep:ruzstd", "std"]
 default = ["read", "compression"]
-doc = ["read_core", "write_std", "build_core", "std", "compression", "archive", "coff", "elf", "macho", "pe", "wasm", "xcoff"]
+doc = ["all"]
 elf = []
+goff = []
 macho = []
+names = []
 pe = ["coff"]
-read = ["read_core", "archive", "coff", "elf", "macho", "pe", "xcoff", "unaligned"]
+read = ["read_core", "archive", "coff", "elf", "macho", "pe", "xcoff"]
 read_core = []
 rustc-dep-of-std = ["core", "alloc", "memchr/rustc-dep-of-std"]
 std = ["memchr/std"]
 unaligned = []
 unstable = []
-unstable-all = ["all", "unstable"]
+unstable-all = ["all", "unstable", "goff"]
 wasm = ["dep:wasmparser"]
 write = ["write_std", "coff", "elf", "macho", "pe", "xcoff"]
 write_core = ["dep:crc32fast", "dep:indexmap", "dep:hashbrown"]
@@ -92,16 +94,16 @@ autoexamples = false
 autolib = false
 autotests = false
 description = "A unified interface for reading and writing object file formats."
-edition = "2018"
-include = ["/build.rs", "/Cargo.toml", "/CHANGELOG.md", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/src", "/tests"]
+edition = "2024"
+include = ["/Cargo.toml", "/CHANGELOG.md", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/src", "/tests"]
 keywords = ["object", "elf", "mach-o", "pe", "coff"]
 license = "Apache-2.0 OR MIT"
 name = "object"
 readme = "README.md"
 repository = "https://github.com/gimli-rs/object"
 resolver = "2"
-rust-version = "1.65"
-version = "0.37.3"
+rust-version = "1.85"
+version = "0.40.0"
 
 [package.metadata.docs.rs]
 features = ["doc"]

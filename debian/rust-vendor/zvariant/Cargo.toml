@@ -1,3 +1,6 @@
+[badges.maintenance]
+status = "deprecated"
+
 [dependencies.arrayvec]
 features = ["serde"]
 optional = true
@@ -103,15 +106,15 @@ autoexamples = false
 autolib = false
 autotests = false
 categories = ["data-structures", "encoding", "parsing"]
-description = "D-Bus & GVariant encoding & decoding"
+description = "D-Bus & GVariant encoding & decoding (deprecated: merged into zbus)"
 edition = "2024"
-keywords = ["D-Bus", "DBus", "IPC", "GVariant"]
+keywords = ["D-Bus", "DBus", "IPC", "GVariant", "deprecated"]
 license = "MIT"
 name = "zvariant"
 readme = "README.md"
 repository = "https://github.com/z-galaxy/zbus/"
 rust-version = "1.87"
-version = "5.15.0"
+version = "5.15.1"
 
 [package.metadata.docs.rs]
 all-features = true

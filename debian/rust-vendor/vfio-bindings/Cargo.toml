@@ -12,7 +12,7 @@
 [package]
 edition = "2018"
 name = "vfio-bindings"
-version = "0.6.3"
+version = "0.7.0"
 authors = ["The Cloud Hypervisor Authors"]
 build = false
 autolib = false

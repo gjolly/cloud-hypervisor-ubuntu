@@ -1,13 +1,21 @@
 [dependencies.bit-set]
 optional = true
-version = "0.8.0"
+version = "0.11"
 
 [dependencies.bit-vec]
 optional = true
-version = "0.8.0"
+version = "0.10"
 
 [dependencies.bitflags]
 version = "2.10"
+
+[dependencies.chacha20]
+default-features = false
+features = ["rng"]
+version = "0.10"
+
+[dependencies.core_detect]
+version = "1.0.0"
 
 [dependencies.num-traits]
 default-features = false
@@ -15,19 +23,15 @@ version = "0.2.15"
 
 [dependencies.proptest-macro]
 optional = true
-version = "0.5.0"
+version = "0.6.0"
 
 [dependencies.rand]
 default-features = false
 features = ["alloc"]
-version = "0.9"
-
-[dependencies.rand_chacha]
-default-features = false
-version = "0.9"
+version = "0.10"
 
 [dependencies.rand_xorshift]
-version = "0.4"
+version = "0.5"
 
 [dependencies.regex-syntax]
 optional = true
@@ -67,7 +71,7 @@ fork = ["std", "rusty-fork", "tempfile"]
 handle-panics = ["std"]
 hardware-rng = ["x86"]
 no_std = ["num-traits/libm"]
-std = ["rand/std", "rand/os_rng", "regex-syntax", "num-traits/std"]
+std = ["rand/std", "rand/sys_rng", "regex-syntax", "num-traits/std"]
 timeout = ["fork", "rusty-fork/timeout"]
 unstable = ["f16"]
 
@@ -94,8 +98,8 @@ license = "MIT OR Apache-2.0"
 name = "proptest"
 readme = "README.md"
 repository = "https://github.com/proptest-rs/proptest"
-rust-version = "1.85"
-version = "1.11.0"
+rust-version = "1.88"
+version = "1.12.0"
 
 [package.metadata.docs.rs]
 all-features = true

@@ -13,7 +13,7 @@
 edition = "2018"
 rust-version = "1.64"
 name = "zstd"
-version = "0.14.0"
+version = "0.14.3"
 authors = ["Alexandre Bury <alexandre.bury@gmail.com>"]
 build = false
 exclude = [
@@ -48,9 +48,6 @@ features = [
     "doc-cfg",
 ]
 
-[badges.travis-ci]
-repository = "gyscos/zstd-rs"
-
 [features]
 arrays = ["zstd-safe/arrays"]
 bindgen = ["zstd-safe/bindgen"]
@@ -71,6 +68,7 @@ thin = ["zstd-safe/thin"]
 thin-lto = ["zstd-safe/thin-lto"]
 vendored = ["zstd-safe/vendored"]
 wasm = []
+with-rust-allocator = ["zstd-safe/with-rust-allocator"]
 zdict_builder = ["zstd-safe/zdict_builder"]
 zstdmt = ["zstd-safe/zstdmt"]
 
@@ -91,6 +89,10 @@ name = "stream"
 path = "examples/stream.rs"
 
 [[example]]
+name = "throughput"
+path = "examples/throughput.rs"
+
+[[example]]
 name = "train"
 path = "examples/train.rs"
 required-features = ["zdict_builder"]
@@ -104,6 +106,10 @@ name = "zstdcat"
 path = "examples/zstdcat.rs"
 
 [[test]]
+name = "invalid_dictionary"
+path = "tests/invalid_dictionary.rs"
+
+[[test]]
 name = "issue_182"
 path = "tests/issue_182.rs"
 
@@ -111,8 +117,28 @@ path = "tests/issue_182.rs"
 name = "issue_251"
 path = "tests/issue_251.rs"
 
+[[test]]
+name = "issue_381"
+path = "tests/issue_381.rs"
+
+[[test]]
+name = "issue_382"
+path = "tests/issue_382.rs"
+
+[[test]]
+name = "with_rust_allocator"
+path = "tests/with_rust_allocator.rs"
+
+[[test]]
+name = "with_rust_allocator_dictionaries"
+path = "tests/with_rust_allocator_dictionaries.rs"
+
+[[test]]
+name = "with_rust_allocator_stream"
+path = "tests/with_rust_allocator_stream.rs"
+
 [dependencies.zstd-safe]
-version = "8.0.0"
+version = "8.2.0"
 features = ["std"]
 default-features = false
 

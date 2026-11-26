@@ -51,6 +51,10 @@ impl IommuFd {
         iommufd_syscall::map_iommu_ioas(self, map)
     }
 
+    pub fn map_iommu_ioas_file(&self, map: &iommu_ioas_map_file) -> Result<()> {
+        iommufd_syscall::map_iommu_ioas_file(self, map)
+    }
+
     pub fn unmap_iommu_ioas(&self, unmap: &mut iommu_ioas_unmap) -> Result<()> {
         iommufd_syscall::unmap_iommu_ioas(self, unmap)
     }
@@ -181,8 +185,80 @@ pub enum IommufdViommuData {
     Tegra241Cmdqv { mmap_offset: u64, mmap_length: u64 },
 }
 
-pub struct IommufdVIommu {
+pub struct IommufdIoas {
     iommufd: Arc<IommuFd>,
+    ioas_id: u32,
+}
+
+impl IommufdIoas {
+    pub fn new(iommufd: Arc<IommuFd>) -> Result<Self> {
+        let mut alloc_data = iommu_ioas_alloc {
+            size: size_of::<iommu_ioas_alloc>() as u32,
+            flags: 0,
+            out_ioas_id: 0,
+        };
+
+        iommufd.alloc_iommu_ioas(&mut alloc_data)?;
+
+        Ok(Self {
+            iommufd,
+            ioas_id: alloc_data.out_ioas_id,
+        })
+    }
+
+    pub fn id(&self) -> u32 {
+        self.ioas_id
+    }
+
+    pub fn map_file(
+        &self,
+        fd: RawFd,
+        start: u64,
+        length: u64,
+        iova: u64,
+        writeable: bool,
+    ) -> Result<()> {
+        let mut flags = iommufd_ioas_map_flags_IOMMU_IOAS_MAP_READABLE
+            | iommufd_ioas_map_flags_IOMMU_IOAS_MAP_FIXED_IOVA;
+        if writeable {
+            flags |= iommufd_ioas_map_flags_IOMMU_IOAS_MAP_WRITEABLE;
+        }
+
+        let map = iommu_ioas_map_file {
+            size: size_of::<iommu_ioas_map_file>() as u32,
+            flags,
+            ioas_id: self.ioas_id,
+            fd,
+            start,
+            length,
+            iova,
+        };
+
+        self.iommufd.map_iommu_ioas_file(&map)
+    }
+
+    pub fn unmap(&self, iova: u64, length: u64) -> Result<()> {
+        let mut unmap = iommu_ioas_unmap {
+            size: size_of::<iommu_ioas_unmap>() as u32,
+            ioas_id: self.ioas_id,
+            iova,
+            length,
+        };
+
+        self.iommufd.unmap_iommu_ioas(&mut unmap)
+    }
+}
+
+impl Drop for IommufdIoas {
+    fn drop(&mut self) {
+        if let Err(e) = self.iommufd.destroy_iommu_object(self.ioas_id) {
+            error!("Failed to destroy IOAS id {}: {e}", self.ioas_id);
+        }
+    }
+}
+
+pub struct IommufdVIommu {
+    ioas: Arc<IommufdIoas>,
     viommu_id: u32,
     s2_hwpt_id: u32,
     bypass_hwpt_id: u32,
@@ -193,8 +269,9 @@ pub struct IommufdVIommu {
 
 impl IommufdVIommu {
     #[allow(non_upper_case_globals)]
-    pub fn new(iommufd: Arc<IommuFd>, ioas_id: u32, dev_id: u32, hw_queue: bool) -> Result<Self> {
-        let kind = IommuKind::query(&iommufd, dev_id)?;
+    pub fn new(ioas: Arc<IommufdIoas>, dev_id: u32, hw_queue: bool) -> Result<Self> {
+        let iommufd = &ioas.iommufd;
+        let kind = IommuKind::query(iommufd, dev_id)?;
         if hw_queue && kind != IommuKind::Smmuv3Cmdqv {
             return Err(IommufdError::HwQueueUnsupported);
         }
@@ -227,7 +304,7 @@ impl IommufdVIommu {
             size: std::mem::size_of::<iommu_hwpt_alloc>() as u32,
             flags: iommufd_hwpt_alloc_flags_IOMMU_HWPT_ALLOC_NEST_PARENT,
             dev_id,
-            pt_id: ioas_id,
+            pt_id: ioas.id(),
             data_type: iommu_hwpt_data_type_IOMMU_HWPT_DATA_NONE,
             ..Default::default()
         };
@@ -261,12 +338,12 @@ impl IommufdVIommu {
         let viommu_id = viommu_alloc.out_viommu_id;
 
         let bypass_hwpt_id =
-            Self::alloc_s1_hwpt_on(&iommufd, kind, viommu_id, dev_id, &bypass_s1_hwpt_data)?;
+            Self::alloc_s1_hwpt_on(iommufd, kind, viommu_id, dev_id, &bypass_s1_hwpt_data)?;
         let abort_hwpt_id =
-            Self::alloc_s1_hwpt_on(&iommufd, kind, viommu_id, dev_id, &abort_s1_hwpt_data)?;
+            Self::alloc_s1_hwpt_on(iommufd, kind, viommu_id, dev_id, &abort_s1_hwpt_data)?;
 
         Ok(IommufdVIommu {
-            iommufd,
+            ioas,
             viommu_id,
             s2_hwpt_id,
             bypass_hwpt_id,
@@ -277,7 +354,7 @@ impl IommufdVIommu {
     }
 
     pub fn alloc_s1_hwpt(&self, dev_id: u32, hwpt_data: &IommufdHwptData) -> Result<u32> {
-        Self::alloc_s1_hwpt_on(&self.iommufd, self.kind, self.viommu_id, dev_id, hwpt_data)
+        Self::alloc_s1_hwpt_on(self.iommufd(), self.kind, self.viommu_id, dev_id, hwpt_data)
     }
 
     fn alloc_s1_hwpt_on(
@@ -315,7 +392,7 @@ impl IommufdVIommu {
     }
 
     pub fn iommufd(&self) -> &Arc<IommuFd> {
-        &self.iommufd
+        &self.ioas.iommufd
     }
 
     pub fn attach_bypass(&self, device: &dyn AttachHwpt) -> Result<()> {
@@ -345,7 +422,7 @@ impl IommufdVIommu {
                     data_uptr: data as *mut iommu_viommu_arm_smmuv3_invalidate as u64,
                     ..Default::default()
                 };
-                self.iommufd.invalidate_hwpt(&mut hw_invalidate)?;
+                self.iommufd().invalidate_hwpt(&mut hw_invalidate)?;
 
                 if hw_invalidate.entry_num == 1 {
                     Ok(true)
@@ -393,7 +470,7 @@ impl IommufdVIommu {
             veventq_depth: depth,
             ..Default::default()
         };
-        let (veventq_id, file) = self.iommufd.alloc_veventq(&mut veventq_alloc)?;
+        let (veventq_id, file) = self.iommufd().alloc_veventq(&mut veventq_alloc)?;
 
         Ok(IommufdVEventQ {
             viommu: Arc::clone(self),
@@ -426,7 +503,7 @@ impl IommufdVIommu {
             length,
             ..Default::default()
         };
-        self.iommufd.alloc_hw_queue(&mut hw_queue_alloc)?;
+        self.iommufd().alloc_hw_queue(&mut hw_queue_alloc)?;
 
         Ok(IommufdHwQueue {
             viommu: Arc::clone(self),
@@ -442,7 +519,7 @@ pub struct IommufdHwQueue {
 
 impl Drop for IommufdHwQueue {
     fn drop(&mut self) {
-        if let Err(e) = self.viommu.iommufd.destroy_iommu_object(self.hw_queue_id) {
+        if let Err(e) = self.viommu.iommufd().destroy_iommu_object(self.hw_queue_id) {
             error!("Failed to destroy HW queue id {}: {e}", self.hw_queue_id);
         }
     }
@@ -456,7 +533,7 @@ impl Drop for IommufdVIommu {
             (self.viommu_id, "vIOMMU"),
             (self.s2_hwpt_id, "s2_hwpt"),
         ] {
-            if let Err(e) = self.iommufd.destroy_iommu_object(id) {
+            if let Err(e) = self.iommufd().destroy_iommu_object(id) {
                 error!("Failed to destroy {what} id {id}: {e}");
             }
         }
@@ -581,7 +658,7 @@ impl Drop for IommufdVEventQ {
         // SAFETY: `file` is live and never dropped anywhere else.
         unsafe { ManuallyDrop::drop(&mut self.file) };
 
-        if let Err(e) = self.viommu.iommufd.destroy_iommu_object(self.veventq_id) {
+        if let Err(e) = self.viommu.iommufd().destroy_iommu_object(self.veventq_id) {
             error!("Failed to destroy vEVENTQ id {}: {e}", self.veventq_id);
         }
     }
@@ -607,6 +684,7 @@ pub trait AttachHwpt: Send + Sync {
 
 pub struct IommufdVDevice {
     viommu: Arc<IommufdVIommu>,
+    device: Arc<dyn AttachHwpt>,
     dev_id: u32,
     virt_id: u64,
     vdevice_id: u32,
@@ -614,7 +692,12 @@ pub struct IommufdVDevice {
 }
 
 impl IommufdVDevice {
-    pub fn new(viommu: Arc<IommufdVIommu>, dev_id: u32, virt_id: u64) -> Result<Self> {
+    pub fn new(
+        viommu: Arc<IommufdVIommu>,
+        device: Arc<dyn AttachHwpt>,
+        dev_id: u32,
+        virt_id: u64,
+    ) -> Result<Self> {
         let mut vdevice_alloc = iommu_vdevice_alloc {
             size: std::mem::size_of::<iommu_vdevice_alloc>() as u32,
             viommu_id: viommu.viommu_id,
@@ -622,10 +705,11 @@ impl IommufdVDevice {
             virt_id,
             ..Default::default()
         };
-        viommu.iommufd.alloc_iommu_vdevice(&mut vdevice_alloc)?;
+        viommu.iommufd().alloc_iommu_vdevice(&mut vdevice_alloc)?;
 
         Ok(IommufdVDevice {
             viommu,
+            device,
             dev_id,
             virt_id,
             vdevice_id: vdevice_alloc.out_vdevice_id,
@@ -633,44 +717,38 @@ impl IommufdVDevice {
         })
     }
 
-    fn allocate_s1_hwpt(&mut self, hwpt_data: &IommufdHwptData) -> Result<u32> {
-        if self.s1_hwpt_id.is_some() {
-            return Err(IommufdError::S1HwptAlreadyAllocated(self.vdevice_id));
-        }
-
-        let s1_hwpt_id = self.viommu.alloc_s1_hwpt(self.dev_id, hwpt_data)?;
-        self.s1_hwpt_id = Some(s1_hwpt_id);
-
-        Ok(s1_hwpt_id)
-    }
-
     fn destroy_s1_hwpt(&mut self) -> Result<()> {
         if let Some(s1_hwpt_id) = self.s1_hwpt_id {
-            self.viommu.iommufd.destroy_iommu_object(s1_hwpt_id)?;
+            self.viommu.iommufd().destroy_iommu_object(s1_hwpt_id)?;
             self.s1_hwpt_id = None;
         }
         Ok(())
     }
 
-    pub fn install_s1_hwpt(
-        &mut self,
-        device: &dyn AttachHwpt,
-        hwpt_data: &IommufdHwptData,
-    ) -> Result<()> {
-        let s1_hwpt_id = self.allocate_s1_hwpt(hwpt_data)?;
+    pub fn install_s1_hwpt(&mut self, hwpt_data: &IommufdHwptData) -> Result<()> {
+        let s1_hwpt_id = self.viommu.alloc_s1_hwpt(self.dev_id, hwpt_data)?;
 
-        device
-            .attach_hwpt(s1_hwpt_id)
-            .map_err(IommufdError::AttachHwpt)?;
+        if let Err(e) = self.device.attach_hwpt(s1_hwpt_id) {
+            if let Err(e) = self.viommu.iommufd().destroy_iommu_object(s1_hwpt_id) {
+                error!("Failed to destroy s1_hwpt id {s1_hwpt_id}: {e}");
+            }
+            return Err(IommufdError::AttachHwpt(e));
+        }
+
+        if let Some(old_s1_hwpt_id) = self.s1_hwpt_id.replace(s1_hwpt_id)
+            && let Err(e) = self.viommu.iommufd().destroy_iommu_object(old_s1_hwpt_id)
+        {
+            error!("Failed to destroy s1_hwpt id {old_s1_hwpt_id}: {e}");
+        }
 
         Ok(())
     }
 
-    pub fn uninstall_s1_hwpt(&mut self, device: &dyn AttachHwpt, abort: bool) -> Result<()> {
+    pub fn uninstall_s1_hwpt(&mut self, abort: bool) -> Result<()> {
         if abort {
-            self.viommu.attach_abort(device)?;
+            self.viommu.attach_abort(&*self.device)?;
         } else {
-            self.viommu.attach_bypass(device)?;
+            self.viommu.attach_bypass(&*self.device)?;
         }
 
         self.destroy_s1_hwpt()
@@ -683,7 +761,7 @@ impl IommufdVDevice {
         }
 
         self.viommu
-            .iommufd
+            .iommufd()
             .device_hw_info(self.dev_id, hw_info_data)
     }
 
@@ -694,13 +772,20 @@ impl IommufdVDevice {
 
 impl Drop for IommufdVDevice {
     fn drop(&mut self) {
+        if let Err(e) = self.device.detach_hwpt() {
+            error!(
+                "Failed to detach the device of vDevice id {}: {e}",
+                self.vdevice_id
+            );
+        }
+
         if let Some(s1_hwpt_id) = self.s1_hwpt_id
-            && let Err(e) = self.viommu.iommufd.destroy_iommu_object(s1_hwpt_id)
+            && let Err(e) = self.viommu.iommufd().destroy_iommu_object(s1_hwpt_id)
         {
             error!("Failed to destroy s1_hwpt id {s1_hwpt_id}: {e}");
         }
 
-        if let Err(e) = self.viommu.iommufd.destroy_iommu_object(self.vdevice_id) {
+        if let Err(e) = self.viommu.iommufd().destroy_iommu_object(self.vdevice_id) {
             error!("Failed to destroy vDevice id {}: {e}", self.vdevice_id);
         }
     }
@@ -719,6 +804,11 @@ ioctl_io_nr!(
     IOMMUFD_CMD_IOAS_ALLOC
 );
 ioctl_io_nr!(IOMMU_IOAS_MAP, IOMMUFD_TYPE as u32, IOMMUFD_CMD_IOAS_MAP);
+ioctl_io_nr!(
+    IOMMU_IOAS_MAP_FILE,
+    IOMMUFD_TYPE as u32,
+    IOMMUFD_CMD_IOAS_MAP_FILE
+);
 ioctl_io_nr!(
     IOMMU_IOAS_UNMAP,
     IOMMUFD_TYPE as u32,
@@ -797,6 +887,20 @@ pub(crate) mod iommufd_syscall {
         let ret = unsafe { ioctl_with_mut_ref(iommufd, IOMMU_IOAS_ALLOC(), alloc_data) };
         if ret < 0 {
             Err(IommufdError::IommuIoasAlloc(SysError::last()))
+        } else {
+            Ok(())
+        }
+    }
+
+    pub(crate) fn map_iommu_ioas_file(iommufd: &IommuFd, map: &iommu_ioas_map_file) -> Result<()> {
+        // SAFETY:
+        // 1. The file descriptor provided by 'iommufd' is valid and open.
+        // 2. The 'map' points to initialized memory with expected data structure,
+        // and remains valid for the duration of syscall.
+        // 3. The return value is checked.
+        let ret = unsafe { ioctl_with_ref(iommufd, IOMMU_IOAS_MAP_FILE(), map) };
+        if ret < 0 {
+            Err(IommufdError::IommuIoasMapFile(SysError::last()))
         } else {
             Ok(())
         }
@@ -961,6 +1065,7 @@ mod tests {
         assert_eq!(IOMMU_HWPT_ALLOC(), 15241);
         assert_eq!(IOMMUFD_GET_HW_INFO(), 15242);
         assert_eq!(IOMMUFD_HWPT_INVALIDATE(), 15245);
+        assert_eq!(IOMMU_IOAS_MAP_FILE(), 15247);
         assert_eq!(IOMMU_VIOMMU_ALLOC(), 15248);
         assert_eq!(IOMMU_VDEVICE_ALLOC(), 15249);
         assert_eq!(IOMMU_VEVENTQ_ALLOC(), 15251);

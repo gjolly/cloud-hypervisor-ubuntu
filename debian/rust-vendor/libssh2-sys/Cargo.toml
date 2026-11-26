@@ -4,6 +4,9 @@ version = "1.0.25"
 [build-dependencies.pkg-config]
 version = "0.3.11"
 
+[build-dependencies.semver]
+version = "1"
+
 [dependencies.libc]
 version = "0.2"
 
@@ -33,7 +36,7 @@ license = "MIT OR Apache-2.0"
 name = "libssh2-sys"
 readme = false
 repository = "https://github.com/alexcrichton/ssh2-rs"
-version = "0.3.3"
+version = "0.3.4"
 
 [target.'cfg(target_env = "msvc")'.build-dependencies.vcpkg]
 version = "0.2"

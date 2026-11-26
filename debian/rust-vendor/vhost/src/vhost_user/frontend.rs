@@ -16,9 +16,12 @@ use vmm_sys_util::eventfd::EventFd;
 
 use super::connection::Endpoint;
 use super::message::*;
+#[cfg(feature = "postcopy-frontend")]
+use super::PostcopyState;
 use super::{take_single_file, Error as VhostUserError, Result as VhostUserResult};
 use crate::backend::{
-    VhostBackend, VhostUserDirtyLogRegion, VhostUserMemoryRegionInfo, VringConfigData,
+    VhostBackend, VhostUserDirtyLogRegion, VhostUserMemoryRegionBase, VhostUserMemoryRegionInfo,
+    VringConfigData,
 };
 use crate::{Error, Result};
 
@@ -75,7 +78,12 @@ pub trait VhostUserFrontend: VhostBackend {
     fn get_max_mem_slots(&mut self) -> Result<u64>;
 
     /// Add a new guest memory mapping for vhost to use.
-    fn add_mem_region(&mut self, region: &VhostUserMemoryRegionInfo) -> Result<()>;
+    ///
+    /// Returns the base of the backend's mapping while postcopy is listening.
+    fn add_mem_region(
+        &mut self,
+        region: &VhostUserMemoryRegionInfo,
+    ) -> Result<Option<VhostUserMemoryRegionBase>>;
 
     /// Remove a guest memory mapping from vhost.
     fn remove_mem_region(&mut self, region: &VhostUserMemoryRegionInfo) -> Result<()>;
@@ -100,21 +108,31 @@ pub trait VhostUserFrontend: VhostBackend {
     /// Sends VHOST_USER_POSTCOPY_ADVISE msg to the backend
     /// initiating the beginning of the postcopy process.
     /// Backend will return a userfaultfd.
-    #[cfg(feature = "postcopy")]
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_advise(&mut self) -> Result<File>;
 
     /// Sends VHOST_USER_POSTCOPY_LISTEN msg to the backend
-    /// telling it to register its memory regions with
-    /// userfaultfd previously received through the
-    /// [`VhostUserFrontend::postcopy_advise`] call.
-    #[cfg(feature = "postcopy")]
+    /// telling it to register the memory regions it maps from
+    /// now on with userfaultfd.
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_listen(&mut self) -> Result<()>;
+
+    /// Tells the backend that the frontend is ready to resolve
+    /// faults on the regions whose bases were returned by
+    /// `set_mem_table()` or `add_mem_region()` while postcopy
+    /// is listening. It must be called after each of them, and
+    /// the vrings must not run until it is.
+    ///
+    /// `code` is the request of the update being acked:
+    /// VHOST_USER_SET_MEM_TABLE or VHOST_USER_ADD_MEM_REG.
+    #[cfg(feature = "postcopy-frontend")]
+    fn postcopy_ack_mem_regions(&mut self, code: FrontendReq) -> Result<()>;
 
     /// Sends VHOST_USER_POSTCOPY_END msg to the backend
     /// indicating the end of the postcopy process.
     /// Backend will destroy the userfaultfd object previously
     /// sent by [`VhostUserFrontend::postcopy_advise`].
-    #[cfg(feature = "postcopy")]
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_end(&mut self) -> Result<()>;
 }
 
@@ -142,6 +160,8 @@ impl Frontend {
                 max_queue_num,
                 error: None,
                 hdr_flags: VhostUserHeaderFlag::empty(),
+                #[cfg(feature = "postcopy-frontend")]
+                postcopy_state: PostcopyState::Inactive,
             })),
         }
     }
@@ -230,7 +250,10 @@ impl VhostBackend for Frontend {
 
     /// Set the memory map regions on the backend so it can translate the vring
     /// addresses. In the ancillary data there is an array of file descriptors
-    fn set_mem_table(&self, regions: &[VhostUserMemoryRegionInfo]) -> Result<()> {
+    fn set_mem_table(
+        &self,
+        regions: &[VhostUserMemoryRegionInfo],
+    ) -> Result<Option<Vec<VhostUserMemoryRegionBase>>> {
         if regions.is_empty() || regions.len() > MAX_ATTACHED_FD_ENTRIES {
             return error_code(VhostUserError::InvalidParam);
         }
@@ -248,13 +271,46 @@ impl VhostBackend for Frontend {
         let body = VhostUserMemory::new(ctx.regions.len() as u32);
         // SAFETY: Safe because ctx.regions is a valid Vec() at this point.
         let (_, payload, _) = unsafe { ctx.regions.align_to::<u8>() };
+
+        #[cfg(feature = "postcopy-frontend")]
+        if node.postcopy_state == PostcopyState::Listen {
+            let hdr = node.send_postcopy_mem_request(
+                FrontendReq::SET_MEM_TABLE,
+                &body,
+                payload,
+                Some(ctx.fds.as_slice()),
+            )?;
+
+            let (reply, buf, _) = node.recv_reply_with_payload::<VhostUserMemory>(&hdr)?;
+            if reply.num_regions as usize != ctx.regions.len() {
+                return error_code(VhostUserError::InvalidMessage);
+            }
+            let mut bases = Vec::with_capacity(ctx.regions.len());
+            // The reply has the same size as the request, so it holds one chunk per region.
+            for (chunk, region) in buf
+                .chunks(mem::size_of::<VhostUserMemoryRegion>())
+                .zip(ctx.regions.iter())
+            {
+                let reply = VhostUserMemoryRegion::from_slice(chunk)
+                    .ok_or(Error::VhostUserProtocol(VhostUserError::InvalidMessage))?;
+                let (reply_gpa, reply_size) = (reply.guest_phys_addr, reply.memory_size);
+                if reply_gpa != region.guest_phys_addr || reply_size != region.memory_size {
+                    return error_code(VhostUserError::InvalidMessage);
+                }
+                bases.push(reply.user_addr);
+            }
+
+            return Ok(Some(bases));
+        }
+
         let hdr = node.send_request_with_payload(
             FrontendReq::SET_MEM_TABLE,
             &body,
             payload,
             Some(ctx.fds.as_slice()),
         )?;
-        node.wait_for_ack(&hdr).map_err(|e| e.into())
+        node.wait_for_ack(&hdr)?;
+        Ok(None)
     }
 
     // Clippy doesn't seem to know that if let with && is still experimental
@@ -276,7 +332,9 @@ impl VhostBackend for Frontend {
                 &log,
                 Some(&[region.mmap_handle]),
             )?;
-            let _ = node.recv_reply::<VhostUserLog>(&hdr)?;
+            // The spec gives this reply no payload, but back-ends differ: this crate's echoes the
+            // VhostUserLog, libvhost-user sends a u64. Read whatever size the header declares.
+            node.recv_reply_ignoring_body::<VhostUserLog>(&hdr)?;
             Ok(())
         } else {
             let _ = node.send_request_with_body(FrontendReq::SET_LOG_BASE, &val, None)?;
@@ -561,7 +619,10 @@ impl VhostUserFrontend for Frontend {
         Ok(val.value)
     }
 
-    fn add_mem_region(&mut self, region: &VhostUserMemoryRegionInfo) -> Result<()> {
+    fn add_mem_region(
+        &mut self,
+        region: &VhostUserMemoryRegionInfo,
+    ) -> Result<Option<VhostUserMemoryRegionBase>> {
         let mut node = self.node();
         node.check_proto_feature(VhostUserProtocolFeatures::CONFIGURE_MEM_SLOTS)?;
         if region.memory_size == 0 || region.mmap_handle < 0 {
@@ -570,8 +631,24 @@ impl VhostUserFrontend for Frontend {
 
         let body = region.to_single_region();
         let fds = [region.mmap_handle];
+
+        #[cfg(feature = "postcopy-frontend")]
+        if node.postcopy_state == PostcopyState::Listen {
+            let hdr =
+                node.send_postcopy_mem_request(FrontendReq::ADD_MEM_REG, &body, &[], Some(&fds))?;
+
+            let reply = node.recv_reply::<VhostUserSingleMemoryRegion>(&hdr)?;
+            let (reply_gpa, reply_size) = (reply.guest_phys_addr, reply.memory_size);
+            if reply_gpa != region.guest_phys_addr || reply_size != region.memory_size {
+                return error_code(VhostUserError::InvalidMessage);
+            }
+
+            return Ok(Some(reply.user_addr));
+        }
+
         let hdr = node.send_request_with_body(FrontendReq::ADD_MEM_REG, &body, Some(&fds))?;
-        node.wait_for_ack(&hdr).map_err(|e| e.into())
+        node.wait_for_ack(&hdr)?;
+        Ok(None)
     }
 
     fn remove_mem_region(&mut self, region: &VhostUserMemoryRegionInfo) -> Result<()> {
@@ -643,7 +720,7 @@ impl VhostUserFrontend for Frontend {
         Ok(())
     }
 
-    #[cfg(feature = "postcopy")]
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_advise(&mut self) -> Result<File> {
         let mut node = self.node();
         node.check_proto_feature(VhostUserProtocolFeatures::PAGEFAULT)?;
@@ -652,25 +729,42 @@ impl VhostUserFrontend for Frontend {
         let (_, files) = node.recv_reply_with_files::<VhostUserEmpty>(&hdr)?;
 
         match take_single_file(files) {
-            Some(file) => Ok(file),
+            Some(file) => {
+                node.postcopy_state = PostcopyState::Advise;
+                Ok(file)
+            }
             None => error_code(VhostUserError::IncorrectFds),
         }
     }
 
-    #[cfg(feature = "postcopy")]
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_listen(&mut self) -> Result<()> {
         let mut node = self.node();
         node.check_proto_feature(VhostUserProtocolFeatures::PAGEFAULT)?;
         let hdr = node.send_request_header(FrontendReq::POSTCOPY_LISTEN, None)?;
-        node.wait_for_ack(&hdr).map_err(|e| e.into())
+        node.wait_for_ack(&hdr)?;
+        node.postcopy_state = PostcopyState::Listen;
+        Ok(())
     }
 
-    #[cfg(feature = "postcopy")]
+    #[cfg(feature = "postcopy-frontend")]
+    fn postcopy_ack_mem_regions(&mut self, code: FrontendReq) -> Result<()> {
+        if !matches!(code, FrontendReq::SET_MEM_TABLE | FrontendReq::ADD_MEM_REG) {
+            return error_code(VhostUserError::InvalidParam);
+        }
+        let mut node = self.node();
+        node.send_postcopy_mem_request(code, &VhostUserU64::new(0), &[], None)?;
+        Ok(())
+    }
+
+    #[cfg(feature = "postcopy-frontend")]
     fn postcopy_end(&mut self) -> Result<()> {
         let mut node = self.node();
         node.check_proto_feature(VhostUserProtocolFeatures::PAGEFAULT)?;
         let hdr = node.send_request_header(FrontendReq::POSTCOPY_END, None)?;
-        node.wait_for_ack(&hdr).map_err(|e| e.into())
+        node.wait_for_ack(&hdr)?;
+        node.postcopy_state = PostcopyState::End;
+        Ok(())
     }
 }
 
@@ -722,6 +816,9 @@ struct FrontendInternal {
     error: Option<i32>,
     // List of header flags.
     hdr_flags: VhostUserHeaderFlag,
+    // postcopy state reached through the POSTCOPY_* requests
+    #[cfg(feature = "postcopy-frontend")]
+    postcopy_state: PostcopyState,
 }
 
 impl FrontendInternal {
@@ -796,6 +893,26 @@ impl FrontendInternal {
         Ok(hdr)
     }
 
+    // Postcopy memory updates are answered with the backend's bases and acked by the frontend,
+    // so they must not ask for a REPLY_ACK.
+    #[cfg(feature = "postcopy-frontend")]
+    fn send_postcopy_mem_request<T: ByteValued>(
+        &mut self,
+        code: FrontendReq,
+        msg: &T,
+        payload: &[u8],
+        fds: Option<&[RawFd]>,
+    ) -> VhostUserResult<VhostUserMsgHeader<FrontendReq>> {
+        let flags = self.hdr_flags.bits() & !VhostUserHeaderFlag::NEED_REPLY.bits();
+        let hdr_flags = mem::replace(
+            &mut self.hdr_flags,
+            VhostUserHeaderFlag::from_bits_retain(flags),
+        );
+        let res = self.send_request_with_payload(code, msg, payload, fds);
+        self.hdr_flags = hdr_flags;
+        res
+    }
+
     fn recv_reply<T: ByteValued + Sized + VhostUserMsgValidator + Default>(
         &mut self,
         hdr: &VhostUserMsgHeader<FrontendReq>,
@@ -810,6 +927,30 @@ impl FrontendInternal {
             return Err(VhostUserError::InvalidMessage);
         }
         Ok(body)
+    }
+
+    fn recv_reply_ignoring_body<T>(
+        &mut self,
+        hdr: &VhostUserMsgHeader<FrontendReq>,
+    ) -> VhostUserResult<()> {
+        if hdr.is_reply() {
+            return Err(VhostUserError::InvalidParam);
+        }
+        self.check_state()?;
+
+        let (reply, rfds) = self.main_sock.recv_header()?;
+        let size = reply.get_size() as usize;
+        if !reply.is_reply_for(hdr) || rfds.is_some() || size > mem::size_of::<T>() {
+            return Err(VhostUserError::InvalidMessage);
+        }
+        let mut received = 0;
+        while received < size {
+            match self.main_sock.recv_data(size - received)?.0 {
+                0 => return Err(VhostUserError::PartialMessage),
+                bytes => received += bytes,
+            }
+        }
+        Ok(())
     }
 
     fn recv_reply_with_optional_files<T: ByteValued + Sized + VhostUserMsgValidator + Default>(
@@ -1400,5 +1541,56 @@ mod tests {
         let reply_body = VhostUserU64::new(0);
         peer.send_message(&reply_hdr, &reply_body, None).unwrap();
         assert!(frontend.check_device_state().is_ok());
+    }
+
+    #[test]
+    fn test_frontend_set_log_base_reply_size() {
+        // A fixed-size read used to block forever on a shorter reply, so each call is bounded.
+        let (frontend, mut peer) = create_pair2();
+        let log_fd = EventFd::new(0).unwrap();
+        let region = VhostUserDirtyLogRegion {
+            mmap_size: 0x1000,
+            mmap_offset: 0,
+            mmap_handle: log_fd.as_raw_fd(),
+        };
+        let body = [0u8; 24];
+
+        for (size, ok) in [(0, true), (8, true), (16, true), (24, false)] {
+            let hdr = VhostUserMsgHeader::new(FrontendReq::SET_LOG_BASE, 0x4, size as u32);
+            peer.send_header(&hdr, None).unwrap();
+            if size > 0 {
+                peer.send_slice(&body[..size], None).unwrap();
+            }
+
+            let (tx, rx) = std::sync::mpsc::channel();
+            let frontend = frontend.clone();
+            std::thread::spawn(move || {
+                let _ = tx.send(frontend.set_log_base(0, Some(region)).is_ok());
+            });
+            let res = rx
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .unwrap_or_else(|_| panic!("set_log_base blocked on a {size}-byte reply"));
+            assert_eq!(res, ok, "{size}-byte reply");
+
+            let (hdr, rfds) = peer.recv_header().unwrap();
+            assert_eq!(hdr.get_code().unwrap(), FrontendReq::SET_LOG_BASE);
+            assert_eq!(rfds.map(|f| f.len()), Some(1));
+            peer.recv_data(hdr.get_size() as usize).unwrap();
+        }
+
+        let (frontend, mut peer) = create_pair2();
+        let hdr = VhostUserMsgHeader::new(FrontendReq::SET_LOG_BASE, 0x4, 16);
+        peer.send_header(&hdr, None).unwrap();
+        peer.send_slice(&body[..8], None).unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(frontend.set_log_base(0, Some(region)).is_ok());
+        });
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        peer.send_slice(&body[8..16], None).unwrap();
+        let res = rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .expect("set_log_base blocked on a reply sent in two parts");
+        assert!(res, "a reply body sent in two parts is read whole");
     }
 }

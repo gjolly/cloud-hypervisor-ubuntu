@@ -5,10 +5,6 @@ version = "1.0.6"
 [dependencies.cfg-if]
 version = "1.0.0"
 
-[dependencies.once_cell]
-default-features = false
-version = "1.12"
-
 [dependencies.serde]
 optional = true
 version = "1.0"
@@ -18,10 +14,10 @@ optional = true
 version = "1.0"
 
 [dependencies.wasm-bindgen-macro]
-version = "=0.2.129"
+version = "=0.2.130"
 
 [dependencies.wasm-bindgen-shared]
-version = "=0.2.129"
+version = "=0.2.130"
 
 [dev-dependencies]
 
@@ -52,7 +48,7 @@ uninlined_format_args = "warn"
 unused_lifetimes = "warn"
 
 [lints.rust.unexpected_cfgs]
-check-cfg = ["cfg(wasm_bindgen_unstable_test_coverage)", "cfg(wasm_bindgen_use_js_sys)", "cfg(xxx_debug_only_print_generated_code)", "cfg(legacy_eh)", "cfg(tokio_unstable)", "cfg(wasm_bindgen_unstable_tokio)", "cfg(wasm_bindgen_unstable_jspi)"]
+check-cfg = ["cfg(wasm_bindgen_unstable_test_coverage)", "cfg(wasm_bindgen_use_js_sys)", "cfg(xxx_debug_only_print_generated_code)", "cfg(legacy_eh)", "cfg(tokio_unstable)", "cfg(wasm_bindgen_unstable_tokio)", "cfg(wasm_bindgen_unstable_jspi)", "cfg(wasm_bindgen_unstable_try_trait)"]
 level = "warn"
 priority = 0
 
@@ -76,7 +72,7 @@ name = "wasm-bindgen"
 readme = "README.md"
 repository = "https://github.com/wasm-bindgen/wasm-bindgen"
 rust-version = "1.81"
-version = "0.2.129"
+version = "0.2.130"
 
 [package.metadata.docs.rs]
 features = ["serde-serialize"]
