@@ -81,8 +81,6 @@ enum Error {
     Config(#[from] serde_json::Error),
     #[error("Unexpected command {0:?} while expecting {1}")]
     UnexpectedCommand(Command, &'static str),
-    #[error("CH abandoned the snapshot")]
-    Abandoned,
     #[error("CH rejected the {0} command")]
     Rejected(&'static str),
     #[error("Completion received before {0}")]
@@ -122,7 +120,11 @@ fn memory_slot_filename(slot: u32) -> String {
 }
 
 #[derive(Parser, Debug)]
-#[command(name = "offload_daemon")]
+#[command(
+    version,
+    about = "Offload VM snapshots between Cloud Hypervisor and a local directory",
+    arg_required_else_help = true
+)]
 struct Cli {
     #[command(subcommand)]
     mode: Mode,
@@ -130,30 +132,30 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Mode {
-    /// Receive a snapshot from CH and persist it to disk.
-    Snapshot {
-        /// Path to a UNIX socket to bind and listen on.
-        #[arg(long)]
-        socket: PathBuf,
-        /// Directory to write snapshot artifacts into.
-        #[arg(long)]
-        output_dir: PathBuf,
-    },
     /// Read a snapshot from disk and stream it to a listening CH instance.
     Restore {
-        /// Path of the UNIX socket that CH is listening on.
-        #[arg(long)]
-        socket: PathBuf,
         /// Directory to read snapshot artifacts from.
         #[arg(long)]
         input_dir: PathBuf,
+        /// On demand paging.
+        #[arg(long)]
+        ondemand: bool,
         /// If set, the restored VM is resumed (Complete) instead of left
         /// paused (CompletePaused).
         #[arg(long)]
         resume: bool,
-        /// On demand paging.
+        /// Path of the UNIX socket that CH is listening on.
         #[arg(long)]
-        ondemand: bool,
+        socket: PathBuf,
+    },
+    /// Receive a snapshot from CH and persist it to disk.
+    Snapshot {
+        /// Directory to write snapshot artifacts into.
+        #[arg(long)]
+        output_dir: PathBuf,
+        /// Path to a UNIX socket to bind and listen on.
+        #[arg(long)]
+        socket: PathBuf,
     },
 }
 
@@ -282,13 +284,6 @@ fn run_snapshot(socket_path: &Path, output_dir: &Path) -> Result<()> {
                     .map_err(Error::Protocol)?;
                 info!("Snapshot persisted to {output_dir:?}");
                 break;
-            }
-            #[expect(deprecated)] // last sent in v52
-            Command::Abandon => {
-                // ACK before bailing so CH's ok_or_fatal_error() read returns
-                // cleanly instead of hitting EOF.
-                Response::ok().write_to(&mut stream).ok();
-                return Err(Error::Abandoned);
             }
             c => return Err(Error::UnexpectedCommand(c, "a snapshot command")),
         }
@@ -561,12 +556,6 @@ fn serve_page_faults(stream: &mut UnixStream, slots: &[OnDemandSlot]) -> Result<
                     .map_err(Error::WriteGuestMemory)?;
                 Response::ok().write_to(stream).map_err(Error::Protocol)?;
             }
-            #[expect(deprecated)] // last sent in v52
-            Command::Abandon => {
-                info!("Serve loop: received Abandon, exiting");
-                Response::ok().write_to(stream).ok();
-                return Ok(());
-            }
             c => return Err(Error::UnexpectedCommand(c, "a PageFault")),
         }
     }
@@ -635,9 +624,44 @@ fn create_memfd_with_contents(
 
 #[cfg(test)]
 mod tests {
+    use clap::CommandFactory;
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn test_cli_options_sorted() {
+        let command = Cli::command();
+        for subcommand in command.get_subcommands() {
+            let names: Vec<_> = subcommand
+                .get_arguments()
+                .map(|arg| arg.get_long().expect("CLI options should have long names"))
+                .collect();
+            assert!(
+                names.is_sorted(),
+                "CLI options for {} are not alphabetically sorted",
+                subcommand.get_name()
+            );
+        }
+    }
+
+    #[test]
+    fn test_cli_commands_sorted() {
+        let command = Cli::command();
+        let names: Vec<_> = command
+            .get_subcommands()
+            .map(|cmd| cmd.get_name())
+            .collect();
+        assert!(
+            names.is_sorted(),
+            "CLI commands are not alphabetically sorted"
+        );
+    }
+
+    #[test]
+    fn clap_cli_definition_is_valid() {
+        Cli::command().debug_assert();
+    }
 
     #[test]
     fn test_memory_slot_filename() {

@@ -3,17 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Barrier, Mutex};
+use std::sync::{Arc, Mutex};
 use std::{io, result};
 
 use event_monitor::event;
 use log::{error, info, warn};
 use seccompiler::SeccompAction;
-use vhost::vhost_user::message::{
-    VhostUserConfigFlags, VhostUserProtocolFeatures, VhostUserVirtioFeatures,
-};
+use vhost::vhost_user::message::{VhostUserConfigFlags, VhostUserProtocolFeatures};
 use vhost::vhost_user::{FrontendReqHandler, VhostUserFrontend, VhostUserFrontendReqHandler};
-use vm_device::UserspaceMapping;
 use vm_migration::protocol::MemoryRangeTable;
 use vm_migration::{Migratable, MigratableError, Pausable, Snapshot, Snapshottable, Transportable};
 use vmm_sys_util::eventfd::EventFd;
@@ -22,10 +19,10 @@ use super::vu_common_ctrl::VhostUserHandle;
 use super::{Error, Result};
 use crate::device::ActivationContext;
 use crate::seccomp_filters::Thread;
-use crate::vhost_user::{VhostUserCommon, VhostUserState};
+use crate::vhost_user::{PostcopyHandler, VhostUserCommon, VhostUserState};
 use crate::{
-    ActivateResult, GuestRegionMmap, MmapRegion, VIRTIO_F_ACCESS_PLATFORM, VirtioCommon,
-    VirtioDevice, VirtioInterrupt, VirtioInterruptType, VirtioSharedMemoryList,
+    ActivateResult, GuestRegion, VIRTIO_F_ACCESS_PLATFORM, VirtioCommon, VirtioDevice,
+    VirtioInterrupt, VirtioInterruptType, VirtioSharedMemoryList,
 };
 
 pub type State = VhostUserState<()>;
@@ -51,7 +48,7 @@ pub struct GenericVhostUser {
     id: String,
     // Hold ownership of the memory that is allocated for the device
     // which will be automatically dropped when the device is dropped
-    cache: Option<(VirtioSharedMemoryList, MmapRegion)>,
+    cache: Option<VirtioSharedMemoryList>,
     seccomp_action: SeccompAction,
     exit_evt: EventFd,
     cfg_warning: AtomicBool,
@@ -65,24 +62,22 @@ impl GenericVhostUser {
         path: &str,
         request_queue_sizes: Vec<u16>,
         device_type: u32,
-        cache: Option<(VirtioSharedMemoryList, MmapRegion)>,
+        cache: Option<VirtioSharedMemoryList>,
         seccomp_action: SeccompAction,
         exit_evt: EventFd,
         access_platform_enabled: bool,
         state: Option<State>,
+        postcopy_handler: Option<Arc<dyn PostcopyHandler>>,
     ) -> Result<GenericVhostUser> {
         // Calculate the actual number of queues needed.
-        let num_queues = request_queue_sizes.len();
+        let num_queues =
+            u16::try_from(request_queue_sizes.len()).map_err(|_| Error::BadQueueNum)?;
 
         // Connect to the vhost-user socket.
-        let mut vu = VhostUserHandle::connect_vhost_user(
-            false,
-            path,
-            num_queues as u64,
-            false,
-            &exit_evt,
-            |_| Ok(()),
-        )?;
+        let mut vu =
+            VhostUserHandle::connect_vhost_user(false, path, num_queues, false, &exit_evt, |_| {
+                Ok(())
+            })?;
 
         let (
             avail_features,
@@ -94,8 +89,8 @@ impl GenericVhostUser {
         ) = if let Some(state) = state {
             info!("Restoring generic vhost-user {id}");
             vu.set_protocol_features_vhost_user(
-                state.acked_features,
                 state.acked_protocol_features,
+                postcopy_handler.is_some(),
             )?;
 
             vu.restore_state(&state)?;
@@ -120,19 +115,22 @@ impl GenericVhostUser {
 
             let avail_features = super::DEFAULT_VIRTIO_FEATURES;
 
-            let (acked_features, acked_protocol_features) =
-                vu.negotiate_features_vhost_user(avail_features, avail_protocol_features)?;
+            let (acked_features, acked_protocol_features) = vu.negotiate_features_vhost_user(
+                avail_features,
+                avail_protocol_features,
+                postcopy_handler.is_some(),
+            )?;
 
             let backend_num_queues =
                 if acked_protocol_features & VhostUserProtocolFeatures::MQ.bits() != 0 {
                     vu.socket_handle()
                         .get_queue_num()
-                        .map_err(Error::VhostUserGetQueueMaxNum)? as usize
+                        .map_err(Error::VhostUserGetQueueMaxNum)?
                 } else {
-                    num_queues
+                    num_queues as u64
                 };
 
-            if num_queues > backend_num_queues {
+            if num_queues as u64 > backend_num_queues {
                 error!(
                     "generic vhost-user requested too many queues ({num_queues}) \
 since the backend only supports {backend_num_queues}\n",
@@ -147,11 +145,7 @@ since the backend only supports {backend_num_queues}\n",
 
             (
                 avail_features,
-                // If part of the available features that have been acked, the
-                // PROTOCOL_FEATURES bit must be already set through the VIRTIO
-                // acked features as we know the guest would never ack it, thus
-                // the feature would be lost.
-                acked_features & VhostUserVirtioFeatures::PROTOCOL_FEATURES.bits(),
+                0,
                 acked_protocol_features,
                 num_queues,
                 false,
@@ -159,24 +153,27 @@ since the backend only supports {backend_num_queues}\n",
             )
         };
 
+        if let Some(postcopy_handler) = postcopy_handler {
+            vu.start_postcopy(id.clone(), postcopy_handler)?;
+        }
+
+        let virtio_common = VirtioCommon {
+            device_type,
+            avail_features,
+            acked_features,
+            queue_sizes: request_queue_sizes,
+            min_queues: 1,
+            ..VirtioCommon::new(paused).map_err(Error::CreateEventFd)?
+        };
+
         Ok(GenericVhostUser {
             vu_common: VhostUserCommon {
-                virtio_common: VirtioCommon {
-                    device_type,
-                    avail_features,
-                    acked_features,
-                    queue_sizes: request_queue_sizes,
-                    paused_sync: Some(Arc::new(Barrier::new(2))),
-                    min_queues: 1,
-                    paused: Arc::new(AtomicBool::new(paused)),
-                    ..Default::default()
-                },
                 vu: Some(Arc::new(Mutex::new(vu))),
                 acked_protocol_features,
                 socket_path: path.to_string(),
                 vu_num_queues,
                 vring_bases,
-                ..Default::default()
+                ..VhostUserCommon::new(virtio_common)
             },
             id,
             cache,
@@ -237,11 +234,15 @@ impl VirtioDevice for GenericVhostUser {
             data.fill(0xFF);
             return;
         }
-        if let Err(e) = self
-            .vu_common
-            .vu
-            .as_ref()
-            .unwrap()
+        let Some(vu) = &self.vu_common.vu else {
+            error!(
+                "Missing vhost-user handle for socket {}",
+                self.vu_common.socket_path
+            );
+            data.fill(0xFF);
+            return;
+        };
+        if let Err(e) = vu
             .lock()
             .unwrap()
             .socket_handle()
@@ -253,7 +254,8 @@ impl VirtioDevice for GenericVhostUser {
             )
             .map(|(_, config)| data.copy_from_slice(&config))
         {
-            panic!("Failed getting generic vhost-user configuration: {e}");
+            error!("Failed getting generic vhost-user configuration: {e}");
+            data.fill(0xFF);
         }
     }
 
@@ -263,21 +265,19 @@ impl VirtioDevice for GenericVhostUser {
             self.warn_no_config_access();
             return;
         }
-        if let Err(e) = self
-            .vu_common
-            .vu
-            .as_ref()
-            .unwrap()
-            .lock()
-            .unwrap()
-            .socket_handle()
-            .set_config(
-                offset.try_into().unwrap(),
-                VhostUserConfigFlags::WRITABLE,
-                data,
-            )
-        {
-            panic!("Failed setting generic vhost-user configuration: {e}");
+        let Some(vu) = &self.vu_common.vu else {
+            error!(
+                "Missing vhost-user handle for socket {}",
+                self.vu_common.socket_path
+            );
+            return;
+        };
+        if let Err(e) = vu.lock().unwrap().socket_handle().set_config(
+            offset.try_into().unwrap(),
+            VhostUserConfigFlags::WRITABLE,
+            data,
+        ) {
+            error!("Failed setting generic vhost-user configuration: {e}");
         }
     }
 
@@ -331,9 +331,6 @@ impl VirtioDevice for GenericVhostUser {
             pause_evt,
         )?;
 
-        let paused = Arc::clone(&self.vu_common.virtio_common.paused);
-        let paused_sync = self.vu_common.virtio_common.paused_sync.clone();
-
         self.vu_common.spawn_worker(
             &self.id,
             &self.seccomp_action,
@@ -341,7 +338,7 @@ impl VirtioDevice for GenericVhostUser {
             &self.exit_evt,
             Arc::clone(&device_status),
             Arc::clone(&interrupt_cb),
-            move || handler.run(&paused, paused_sync.as_ref().unwrap()),
+            move |pause_common| handler.run(pause_common),
         )?;
 
         event!("virtio-device", "activated", "id", &self.id);
@@ -357,7 +354,7 @@ impl VirtioDevice for GenericVhostUser {
     }
 
     fn get_shm_regions(&self) -> Option<VirtioSharedMemoryList> {
-        self.cache.as_ref().map(|cache| cache.0.clone())
+        self.cache.clone()
     }
 
     fn set_shm_regions(
@@ -365,32 +362,15 @@ impl VirtioDevice for GenericVhostUser {
         shm_regions: VirtioSharedMemoryList,
     ) -> result::Result<(), crate::Error> {
         if let Some(cache) = self.cache.as_mut() {
-            cache.0 = shm_regions;
+            *cache = shm_regions;
             Ok(())
         } else {
             Err(crate::Error::SetShmRegionsNotSupported)
         }
     }
 
-    fn add_memory_region(
-        &mut self,
-        region: &Arc<GuestRegionMmap>,
-    ) -> result::Result<(), crate::Error> {
+    fn add_memory_region(&mut self, region: &Arc<GuestRegion>) -> result::Result<(), crate::Error> {
         self.vu_common.add_memory_region(region)
-    }
-
-    fn userspace_mappings(&self) -> Vec<UserspaceMapping> {
-        let mut mappings = Vec::new();
-        if let Some(cache) = self.cache.as_ref() {
-            mappings.push(UserspaceMapping {
-                mem_slot: cache.0.mem_slot,
-                addr: cache.0.addr,
-                mapping: Arc::clone(&cache.0.mapping),
-                mergeable: false,
-            });
-        }
-
-        mappings
     }
 }
 

@@ -17,13 +17,11 @@ use virtio_devices::{
     ActivationContext, VirtioDevice, VirtioInterrupt, VirtioInterruptType, EPOLL_HELPER_EVENT_LAST,
 };
 use virtio_queue::{Queue, QueueT};
-use vm_memory::bitmap::AtomicBitmap;
+use vm_allocator::GuestMemory;
 use vm_memory::{Bytes, GuestAddress, GuestMemoryAtomic};
 use vm_migration::{Pausable, Snapshottable};
-use vm_virtio::AccessPlatform;
+use vm_virtio::{AccessPlatform, AccessType};
 use vmm_sys_util::eventfd::{EventFd, EFD_NONBLOCK};
-
-type GuestMemoryMmap = vm_memory::GuestMemoryMmap<AtomicBitmap>;
 
 macro_rules! align {
     ($n:expr, $align:expr) => {{
@@ -31,7 +29,7 @@ macro_rules! align {
     }};
 }
 
-const NUM_QUEUES: usize = 3;
+const NUM_QUEUES: u16 = 3;
 const QUEUE_DATA_SIZE: usize = 4;
 const MEM_SIZE: usize = 1024 * 1024;
 const QUEUE_SIZE: u16 = 256;
@@ -79,10 +77,10 @@ fuzz_target!(|bytes: &[u8]| -> Corpus {
     let cycle = |len: usize, skip: usize| -> Vec<u8> {
         bytes.iter().copied().cycle().skip(skip).take(len).collect()
     };
-    let queue_data = cycle(QUEUE_DATA_SIZE * NUM_QUEUES, 0);
+    let queue_data = cycle(QUEUE_DATA_SIZE * NUM_QUEUES as usize, 0);
     let queue_bytes_all = cycle(
-        QUEUE_BYTES_SIZE * NUM_QUEUES,
-        (QUEUE_DATA_SIZE * NUM_QUEUES) % bytes.len(),
+        QUEUE_BYTES_SIZE * NUM_QUEUES as usize,
+        (QUEUE_DATA_SIZE * NUM_QUEUES as usize) % bytes.len(),
     );
 
     if !run_worker_scenario(bytes, &queue_data, &queue_bytes_all, bytes, false) {
@@ -124,7 +122,7 @@ impl VirtioInterrupt for HarnessInterrupt {
 struct IdentityAccessPlatform;
 
 impl AccessPlatform for IdentityAccessPlatform {
-    fn translate_gva(&self, base: u64, _size: u64) -> io::Result<u64> {
+    fn translate_gva(&self, base: u64, _size: u64, _access_type: AccessType) -> io::Result<u64> {
         Ok(base)
     }
 
@@ -148,23 +146,23 @@ fn queue_base(queue_index: usize) -> u64 {
     BASE_VIRT_QUEUE_ADDR + (QUEUE_BYTES_SIZE * queue_index) as u64
 }
 
-fn write_le16(mem: &GuestMemoryMmap, addr: u64, value: u16) -> bool {
+fn write_le16(mem: &GuestMemory, addr: u64, value: u16) -> bool {
     mem.write_slice(&value.to_le_bytes(), GuestAddress(addr))
         .is_ok()
 }
 
-fn write_le32(mem: &GuestMemoryMmap, addr: u64, value: u32) -> bool {
+fn write_le32(mem: &GuestMemory, addr: u64, value: u32) -> bool {
     mem.write_slice(&value.to_le_bytes(), GuestAddress(addr))
         .is_ok()
 }
 
-fn write_le64(mem: &GuestMemoryMmap, addr: u64, value: u64) -> bool {
+fn write_le64(mem: &GuestMemory, addr: u64, value: u64) -> bool {
     mem.write_slice(&value.to_le_bytes(), GuestAddress(addr))
         .is_ok()
 }
 
 fn write_desc(
-    mem: &GuestMemoryMmap,
+    mem: &GuestMemory,
     table_addr: u64,
     idx: u16,
     addr: u64,
@@ -179,7 +177,7 @@ fn write_desc(
         && write_le16(mem, desc_addr + 14, next)
 }
 
-fn write_avail(mem: &GuestMemoryMmap, avail_addr: u64, ring: &[u16]) -> bool {
+fn write_avail(mem: &GuestMemory, avail_addr: u64, ring: &[u16]) -> bool {
     if !write_le16(mem, avail_addr, 0) {
         return false;
     }
@@ -194,11 +192,11 @@ fn write_avail(mem: &GuestMemoryMmap, avail_addr: u64, ring: &[u16]) -> bool {
     true
 }
 
-fn write_tx_hdr_len(mem: &GuestMemoryMmap, hdr_addr: u64, len: u32) -> bool {
+fn write_tx_hdr_len(mem: &GuestMemory, hdr_addr: u64, len: u32) -> bool {
     write_le32(mem, hdr_addr + VSOCK_HDR_LEN_OFF, len)
 }
 
-fn program_queue_memory(mem: &GuestMemoryMmap, bytes: &[u8], edge: bool) -> bool {
+fn program_queue_memory(mem: &GuestMemory, bytes: &[u8], edge: bool) -> bool {
     let rx_base = queue_base(0);
     let tx_base = queue_base(1);
     let evt_base = queue_base(2);
@@ -381,11 +379,11 @@ fn run_worker_scenario(
         let _ = backend.evfd.write(1);
     }
 
-    let mem = match GuestMemoryMmap::from_ranges(&[
+    let mem = match GuestMemory::from_ranges(&[
         (GuestAddress(0), MEM_SIZE),
         (
             GuestAddress(BASE_VIRT_QUEUE_ADDR),
-            QUEUE_BYTES_SIZE * NUM_QUEUES,
+            QUEUE_BYTES_SIZE * NUM_QUEUES as usize,
         ),
     ]) {
         Ok(mem) => mem,
@@ -406,11 +404,11 @@ fn run_worker_scenario(
     }
 
     let guest_memory = GuestMemoryAtomic::new(mem);
-    let mut queues_with_evts = Vec::with_capacity(NUM_QUEUES);
+    let mut queues_with_evts = Vec::with_capacity(NUM_QUEUES as usize);
     for i in 0..NUM_QUEUES {
         let q = match build_queue(
-            queue_base(i),
-            &queue_data[i * QUEUE_DATA_SIZE..(i + 1) * QUEUE_DATA_SIZE],
+            queue_base(i as usize),
+            &queue_data[i as usize * QUEUE_DATA_SIZE..(i + 1) as usize * QUEUE_DATA_SIZE],
             edge,
         ) {
             Some(q) => q,
@@ -423,14 +421,14 @@ fn run_worker_scenario(
         };
 
         let kick_count = if edge {
-            u64::from(pick(bytes, 14 + i) % 3)
+            u64::from(pick(bytes, 14 + i as usize) % 3)
         } else {
-            1 + u64::from(pick(bytes, 20 + i) & 1)
+            1 + u64::from(pick(bytes, 20 + i as usize) & 1)
         };
         if kick_count > 0 {
             let _ = evt.write(kick_count);
         }
-        queues_with_evts.push((i as u16, q, evt));
+        queues_with_evts.push((i, q, evt));
     }
 
     let _ = queues_with_evts[1].2.write(1);
@@ -632,7 +630,7 @@ fn exercise_device_paths(bytes: &[u8]) {
     let _ = device.snapshot();
     let _ = device.id();
 
-    let mem = match GuestMemoryMmap::from_ranges(&[(GuestAddress(0), MEM_SIZE)]) {
+    let mem = match GuestMemory::from_ranges(&[(GuestAddress(0), MEM_SIZE)]) {
         Ok(mem) => mem,
         Err(_) => return,
     };
@@ -646,15 +644,11 @@ fn exercise_device_paths(bytes: &[u8]) {
         device_status: Arc::new(AtomicU8::new(0)),
     });
 
-    let mut queues = Vec::with_capacity(NUM_QUEUES);
+    let mut queues = Vec::with_capacity(NUM_QUEUES as usize);
     for queue_index in 0..NUM_QUEUES {
         let queue_evt = EventFd::new(EFD_NONBLOCK).unwrap();
         let _ = queue_evt.write(1);
-        queues.push((
-            queue_index as u16,
-            Queue::new(QUEUE_SIZE).unwrap(),
-            queue_evt,
-        ));
+        queues.push((queue_index, Queue::new(QUEUE_SIZE).unwrap(), queue_evt));
     }
 
     let _ = device.activate(ActivationContext {

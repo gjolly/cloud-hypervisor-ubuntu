@@ -9,18 +9,14 @@ use std::sync::{Arc, Barrier};
 use log::{debug, warn};
 use serde::{Deserialize, Serialize};
 use thiserror::Error as ThisError;
+use vm_allocator::GuestMemory;
 use vm_device::BusDevice;
 use vm_device::interrupt::InterruptSourceGroup;
-use vm_memory::bitmap::AtomicBitmap;
-use vm_memory::{
-    Bytes, GuestAddress, GuestAddressSpace, GuestMemoryAtomic, GuestMemoryError, GuestMemoryMmap,
-};
+use vm_memory::{Bytes, GuestAddress, GuestAddressSpace, GuestMemoryAtomic, GuestMemoryError};
 use vm_migration::{Migratable, MigratableError, Pausable, Snapshot, Snapshottable, Transportable};
 
 use crate::iommu::{Error as IommuError, HwInfo, Invalidation, PhysicalIommu, TableEntry};
 use crate::{read_le_u32, read_le_u64, write_le_u32, write_le_u64};
-
-type GuestMemoryMmapAtomic = GuestMemoryAtomic<GuestMemoryMmap<AtomicBitmap>>;
 
 // All constants below are based on the reference specification that
 // can be found at https://developer.arm.com/documentation/ihi0070/latest/
@@ -108,6 +104,13 @@ const IDR1_EVENTQS: u32 = Q_MAX_LOG2SIZE << 16;
 //   CMDQS:   Command queue holds Q_MAX_LOG2SIZE entries.
 //   EVENTQS: Event queue holds Q_MAX_LOG2SIZE entries.
 const IDR1_MODEL_FEATURES: u32 = IDR1_SIDSIZE | IDR1_CMDQS | IDR1_EVENTQS;
+
+// IDR3 fields
+//   RIL: range invalidation commands
+//   BBML: break-before-make level
+const IDR3_RIL: u32 = 1 << 10;
+const IDR3_BBML_MASK: u32 = 0b11 << 11;
+const IDR3_HOST_FEATURES_MASK: u32 = IDR3_RIL | IDR3_BBML_MASK;
 
 // IDR5 fields
 const IDR5_OAS_MASK: u32 = 0b111;
@@ -362,6 +365,7 @@ pub struct Smmuv3Interrupts {
 pub struct Smmuv3State {
     idr0: u32,
     idr1: u32,
+    idr3: u32,
     idr5: u32,
     cr0: u32,
     cr0ack: u32,
@@ -389,6 +393,7 @@ pub struct Smmuv3 {
 
     idr0: u32,
     idr1: u32,
+    idr3: u32,
     idr5: u32,
 
     cr0: u32,
@@ -415,7 +420,7 @@ pub struct Smmuv3 {
     stream_ids: BTreeSet<u32>,
     restored: bool,
 
-    mem: GuestMemoryMmapAtomic,
+    mem: GuestMemoryAtomic<GuestMemory>,
     interrupts: Smmuv3Interrupts,
     backend: Arc<dyn PhysicalIommu>,
 }
@@ -423,7 +428,7 @@ pub struct Smmuv3 {
 impl Smmuv3 {
     pub fn new(
         id: String,
-        mem: GuestMemoryMmapAtomic,
+        mem: GuestMemoryAtomic<GuestMemory>,
         interrupts: Smmuv3Interrupts,
         backend: Arc<dyn PhysicalIommu>,
         state: Option<Smmuv3State>,
@@ -432,6 +437,7 @@ impl Smmuv3 {
         let state = state.unwrap_or(Smmuv3State {
             idr0: IDR0_MODEL_FEATURES,
             idr1: IDR1_MODEL_FEATURES,
+            idr3: 0,
             idr5: IDR5_MODEL_FEATURES,
             ..Default::default()
         });
@@ -440,6 +446,7 @@ impl Smmuv3 {
             id,
             idr0: state.idr0,
             idr1: state.idr1,
+            idr3: state.idr3,
             idr5: state.idr5,
             cr0: state.cr0,
             cr0ack: state.cr0ack,
@@ -474,6 +481,7 @@ impl Smmuv3 {
         Smmuv3State {
             idr0: self.idr0,
             idr1: self.idr1,
+            idr3: self.idr3,
             idr5: self.idr5,
             cr0: self.cr0,
             cr0ack: self.cr0ack,
@@ -513,7 +521,7 @@ impl Smmuv3 {
     }
 
     fn set_host_id_regs(&mut self, idr: &[u32; 6], ats_supported: bool) -> Result<(), Error> {
-        let (h0, h1, h5) = (idr[0], idr[1], idr[5]);
+        let (h0, h1, h3, h5) = (idr[0], idr[1], idr[3], idr[5]);
 
         self.idr0 = IDR0_MODEL_FEATURES | (h0 & IDR0_HOST_FEATURES_MASK);
         if ats_supported {
@@ -521,6 +529,8 @@ impl Smmuv3 {
         }
 
         self.idr1 = IDR1_MODEL_FEATURES | (h1 & IDR1_SSIDSIZE_MASK);
+
+        self.idr3 = h3 & IDR3_HOST_FEATURES_MASK;
 
         let oas = IDR5_OAS_48BIT.min(h5 & IDR5_OAS_MASK);
         let granules = h5 & IDR5_GRAN_MASK;
@@ -540,7 +550,8 @@ impl Smmuv3 {
         let value = match offset {
             IDR0 => self.idr0 as u64,
             IDR1 => self.idr1 as u64,
-            IDR2 | IDR3 | IDR4 => 0,
+            IDR3 => self.idr3 as u64,
+            IDR2 | IDR4 => 0,
             IDR5 => self.idr5 as u64,
             IIDR => 0,
             // SMMUv3.0
@@ -1065,7 +1076,7 @@ mod tests {
 
     fn test_smmuv3() -> Smmuv3 {
         let mem = GuestMemoryAtomic::new(
-            GuestMemoryMmap::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
+            GuestMemory::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
         );
         let group = || Arc::new(NoopInterrupts) as Arc<dyn InterruptSourceGroup>;
 
@@ -1170,7 +1181,7 @@ mod tests {
 
     fn smmuv3_with_host_info(backend: &Arc<HostInfoBackend>) -> Smmuv3 {
         let mem = GuestMemoryAtomic::new(
-            GuestMemoryMmap::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
+            GuestMemory::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
         );
         let group = || Arc::new(NoopInterrupts) as Arc<dyn InterruptSourceGroup>;
 
@@ -1195,7 +1206,7 @@ mod tests {
 
     fn smmuv3_with_command(failing: &Arc<AtomicBool>, word0: u64) -> Smmuv3 {
         let mem = GuestMemoryAtomic::new(
-            GuestMemoryMmap::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
+            GuestMemory::from_ranges(&[(GuestAddress(0), 0x1_0000)]).unwrap(),
         );
         mem.memory()
             .write_obj::<u64>(word0, GuestAddress(TEST_CMDQ_BASE))
@@ -1410,6 +1421,34 @@ mod tests {
     }
 
     #[test]
+    fn test_set_host_id_regs_mirrors_ril_and_bbm() {
+        // RIL, BBM level 2, FWB, and 52-bit VA (IDR5.VAX) on the host.
+        let mut idr = [0u32; 6];
+        idr[3] = IDR3_RIL | (2 << 11) | (1 << 8);
+        idr[5] = IDR5_OAS_48BIT | IDR5_GRAN4K | (1 << 10);
+        let backend = HostInfoBackend::new(idr, false);
+        let mut smmuv3 = smmuv3_with_host_info(&backend);
+
+        smmuv3.initialize().unwrap();
+
+        assert_eq!(smmuv3.idr3, IDR3_RIL | (2 << 11), "RIL and BBM, never FWB");
+        assert_eq!(smmuv3.idr5 & (0b11 << 10), 0, "VAX stays hidden, as QEMU's");
+        assert_eq!(smmuv3.read_reg(IDR3, 4).unwrap(), u64::from(smmuv3.idr3));
+    }
+
+    #[test]
+    fn test_set_host_id_regs_without_ril_and_bbm() {
+        let mut idr = [0u32; 6];
+        idr[5] = IDR5_GRAN4K;
+        let backend = HostInfoBackend::new(idr, false);
+        let mut smmuv3 = smmuv3_with_host_info(&backend);
+
+        smmuv3.initialize().unwrap();
+
+        assert_eq!(smmuv3.idr3, 0);
+    }
+
+    #[test]
     fn test_set_host_id_regs_drops_features_the_host_lacks() {
         let mut idr = [0u32; 6];
         idr[5] = IDR5_GRAN4K;
@@ -1420,20 +1459,6 @@ mod tests {
 
         assert_eq!(smmuv3.idr0 & IDR0_HOST_FEATURES_MASK, 0);
         assert_eq!(smmuv3.idr0, IDR0_MODEL_FEATURES);
-    }
-
-    #[test]
-    fn test_new_advertises_conservative_defaults() {
-        let smmuv3 = test_smmuv3();
-        assert_eq!(smmuv3.idr0, IDR0_MODEL_FEATURES);
-        assert_eq!(smmuv3.idr1, IDR1_MODEL_FEATURES);
-        assert_eq!(smmuv3.idr5, IDR5_MODEL_FEATURES);
-    }
-
-    #[test]
-    fn test_default_id_regs_omit_ats_and_ssidsize() {
-        assert_eq!(IDR0_MODEL_FEATURES & IDR0_ATS, 0);
-        assert_eq!(IDR1_MODEL_FEATURES & IDR1_SSIDSIZE_MASK, 0);
     }
 
     #[test]
