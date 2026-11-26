@@ -33,3 +33,17 @@ debian/rust-vendor/ring/src/data/alg-rsa-encryption.der
 debian/rust-vendor/ring/src/ec/curve25519/ed25519/ed25519_pkcs8_v2_template.der
 debian/rust-vendor/ring/src/ec/suite_b/ecdsa/ecPublicKey_p256_pkcs8_v1_template.der
 debian/rust-vendor/ring/src/ec/suite_b/ecdsa/ecPublicKey_p384_pkcs8_v1_template.der
+
+# rustls-webpki: DER-encoded SubjectPublicKeyInfo of distrusted
+# intermediate CAs, embedded with include_bytes!() in src/verify_cert.rs
+# (lines 918-925) as DISTRUSTED_SPKIS.  Certificate verification rejects
+# any chain containing one of these keys, so the crate does not build
+# without them.
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMDVTLSCAG3B.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMDVTLSCAG3C.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMEVTLSCAG3B.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMEVTLSCAG3C.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMOVCSCAG3B.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMOVCSCAG3C.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMOVTLSCAG3B.spki.der
+debian/rust-vendor/rustls-webpki/src/data/distrusted/EMOVTLSCAG3C.spki.der
