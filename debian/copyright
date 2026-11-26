@@ -130,14 +130,6 @@ Files: debian/rust-vendor/wasi/*
 Copyright: The Cranelift Project Developers
 License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
 
-Files: debian/rust-vendor/wasip2/*
-Copyright: wasip2 contributors
-License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
-
-Files: debian/rust-vendor/wit-bindgen/*
-Copyright: Alex Crichton <alex@alexcrichton.com>
-License: Apache-2.0 OR Apache-2.0-with-LLVM-exception OR MIT
-
 Files: debian/rust-vendor/zerocopy/*
 Copyright: 2018-2019, 2022-2026 The Fuchsia Authors
 License: Apache-2.0 OR BSD-2-Clause OR MIT
@@ -218,7 +210,7 @@ Files: debian/rust-vendor/rustls/*
 Copyright: 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 License: Apache-2.0 OR ISC OR MIT
 
-Files: debian/rust-vendor/r-efi/* debian/rust-vendor/r-efi-5.3.0/*
+Files: debian/rust-vendor/r-efi/*
 Copyright: r-efi contributors
 License: Apache-2.0 OR LGPL-2.1-or-later OR MIT
 
@@ -241,8 +233,8 @@ License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/anyhow/* debian/rust-vendor/async-trait/*
  debian/rust-vendor/enumn/* debian/rust-vendor/itoa/*
- debian/rust-vendor/quote/* debian/rust-vendor/remain/*
- debian/rust-vendor/rustversion/* debian/rust-vendor/serde_repr/*
+ debian/rust-vendor/quote/* debian/rust-vendor/rustversion/*
+ debian/rust-vendor/semver/* debian/rust-vendor/serde_repr/*
  debian/rust-vendor/syn/* debian/rust-vendor/syn-2.0.119/*
  debian/rust-vendor/thiserror/* debian/rust-vendor/thiserror-impl/*
 Copyright: David Tolnay <dtolnay@gmail.com>
@@ -300,10 +292,6 @@ Files: debian/rust-vendor/base64/*
 Copyright: 2025 Alice Maz, Marshall Pierce
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/bit-set/* debian/rust-vendor/bit-vec/*
-Copyright: Alexis Beingessner <a.beingessner@gmail.com>
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/bitflags/* debian/rust-vendor/bitflags-1.3.2/*
 Copyright: 2014 The Rust Project Developers
 License: Apache-2.0 OR MIT
@@ -332,7 +320,8 @@ Copyright: 2019-2026 The RustCrypto Project Developers
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/clap_derive/*
-Copyright: clap_derive contributors
+Copyright: Individual contributors
+           2018 Guillaume Pinot (@TeXitoi) <texitoi@texitoi.eu>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/concat-idents/*
@@ -345,7 +334,11 @@ Copyright: Stjepan Glavina <stjepang@gmail.com>
            John Nunley <dev@notgull.net>
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/const-oid/* debian/rust-vendor/cpufeatures/*
+Files: debian/rust-vendor/core_detect/*
+Copyright: Thom Chiovoloni <chiovolonit@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/cpufeatures/*
 Copyright: 2020-2026 The RustCrypto Project Developers
            RustCrypto Developers
 License: Apache-2.0 OR MIT
@@ -362,11 +355,6 @@ Files: debian/rust-vendor/crypto-common/*
 Copyright: 2021-2026 RustCrypto Developers
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/defmt/* debian/rust-vendor/defmt-macros/*
- debian/rust-vendor/defmt-parser/*
-Copyright: The Knurling-rs developers
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/dhat/*
 Copyright: Nicholas Nethercote <n.nethercote@gmail.com>
 License: Apache-2.0 OR MIT
@@ -378,10 +366,6 @@ License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/dirs/* debian/rust-vendor/dirs-sys/*
 Copyright: Simon Ochsenreither <simon@ochsenreither.de>
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/either/*
-Copyright: either contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/enumflags2/*
@@ -415,38 +399,12 @@ Copyright: 2014-2026 Alex Crichton
            Josh Triplett <josh@joshtriplett.org>
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/flume/*
-Copyright: Joshua Barretto <joshua.s.barretto@gmail.com>
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/fnv/* debian/rust-vendor/openssl-src/*
- debian/rust-vendor/rustc-demangle/* debian/rust-vendor/wait-timeout/*
-Copyright: Alex Crichton <alex@alexcrichton.com>
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/futures/*
-Copyright: futures contributors
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/futures-channel/*
-Copyright: futures-channel contributors
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/futures-core/* debian/rust-vendor/futures-sink/*
-Copyright: 2016 Alex Crichton
-           2017 The Tokio Authors
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/futures-executor/*
-Copyright: futures-executor contributors
+Files: debian/rust-vendor/futures-core/*
+Copyright: futures-core contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/futures-io/*
 Copyright: futures-io contributors
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/futures-macro/*
-Copyright: futures-macro contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/futures-task/*
@@ -473,10 +431,6 @@ Copyright: 2014 The Rust Project Developers
            The Rand Project Developers
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/getrandom-0.3.4/*
-Copyright: The Rand Project Developers
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/gimli/*
 Copyright: gimli contributors
 License: Apache-2.0 OR MIT
@@ -486,7 +440,7 @@ Copyright: hashbrown contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/heck/*
-Copyright: heck contributors
+Copyright: 2015 The Rust Project Developers
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/hermit-abi/*
@@ -523,10 +477,6 @@ Copyright: Abhishek Chanda <abhishek.becs@gmail.com>
            Linus Färnstrand <faern@faern.net>
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/itertools/*
-Copyright: bluss
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/js-sys/* debian/rust-vendor/wasm-bindgen/*
  debian/rust-vendor/wasm-bindgen-macro/*
  debian/rust-vendor/wasm-bindgen-macro-support/*
@@ -561,9 +511,9 @@ Copyright: Alex Crichton <alex@alexcrichton.com>
            Sebastian Thiel <sebastian.thiel@icloud.com>
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/lock_api/*
-Copyright: 2016, 2018 Amanieu d'Antras
-           2016 The Rust Project Developers
+Files: debian/rust-vendor/lock_api/* debian/rust-vendor/parking_lot/*
+ debian/rust-vendor/parking_lot_core/*
+Copyright: Amanieu d'Antras <amanieu@gmail.com>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/log/*
@@ -582,6 +532,11 @@ Files: debian/rust-vendor/once_cell_polyfill/*
 Copyright: once_cell_polyfill contributors
 License: Apache-2.0 OR MIT
 
+Files: debian/rust-vendor/openssl-src/* debian/rust-vendor/rustc-demangle/*
+ debian/rust-vendor/wait-timeout/*
+Copyright: Alex Crichton <alex@alexcrichton.com>
+License: Apache-2.0 OR MIT
+
 Files: debian/rust-vendor/ordered-stream/*
 Copyright: Daniel De Graaf <code@danieldg.net>
            Zeeshan Ali Khan <zeeshanak@gnome.org>
@@ -590,11 +545,6 @@ License: Apache-2.0 OR MIT
 Files: debian/rust-vendor/parking/*
 Copyright: Stjepan Glavina <stjepang@gmail.com>
            The Rust Project Developers
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/parking_lot/*
- debian/rust-vendor/parking_lot_core/*
-Copyright: Amanieu d'Antras <amanieu@gmail.com>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/pastey/*
@@ -607,7 +557,7 @@ Copyright: pin-project-lite contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/pnet/* debian/rust-vendor/pnet_macros_support/*
- debian/rust-vendor/pnet_packet/* debian/rust-vendor/pnet_transport/*
+ debian/rust-vendor/pnet_packet/*
 Copyright: Robert Clipsham <robert@octarineparrot.com>
 License: Apache-2.0 OR MIT
 
@@ -630,10 +580,6 @@ Files: debian/rust-vendor/portable-atomic-util/*
 Copyright: portable-atomic-util contributors
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/ppv-lite86/*
-Copyright: The CryptoCorrosion Contributors
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/proc-macro-crate/*
 Copyright: Bastian Köcher <git@kchr.de>
 License: Apache-2.0 OR MIT
@@ -643,13 +589,8 @@ Copyright: David Tolnay <dtolnay@gmail.com>
            Alex Crichton <alex@alexcrichton.com>
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/proptest/* debian/rust-vendor/rusty-fork/*
+Files: debian/rust-vendor/proptest/*
 Copyright: Jason Lingle
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/quick-error/*
-Copyright: Paul Colomiets <paul@colomiets.name>
-           Colin Kiegel <kiegel@gmx.de>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/rand/*
@@ -658,30 +599,18 @@ Copyright: 2018-2024 Developers of the Rand project
            The Rand Project Developers
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/rand-0.9.4/* debian/rust-vendor/rand_core-0.9.5/*
- debian/rust-vendor/rand_xorshift/*
-Copyright: The Rand Project Developers
-           The Rust Project Developers
-License: Apache-2.0 OR MIT
-
-Files: debian/rust-vendor/rand_chacha/*
-Copyright: The Rand Project Developers
-           The Rust Project Developers
-           The CryptoCorrosion Contributors
-License: Apache-2.0 OR MIT
-
 Files: debian/rust-vendor/rand_core/*
 Copyright: 2018-2026 The Rand Project Developers
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/regex/* debian/rust-vendor/regex-automata/*
-Copyright: 2014 The Rust Project Developers
-           Andrew Gallant <jamslam@gmail.com>
+Files: debian/rust-vendor/rand_xorshift/*
+Copyright: The Rand Project Developers
+           The Rust Project Developers
 License: Apache-2.0 OR MIT
 
-Files: debian/rust-vendor/regex-syntax/*
-Copyright: 2014 The Rust Project Developers
-           1991-2018 Unicode, Inc
+Files: debian/rust-vendor/regex/* debian/rust-vendor/regex-automata/*
+ debian/rust-vendor/regex-syntax/*
+Copyright: The Rust Project Developers
            Andrew Gallant <jamslam@gmail.com>
 License: Apache-2.0 OR MIT
 
@@ -691,13 +620,17 @@ Copyright: 2023 Dirkjan Ochtman
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/scopeguard/*
-Copyright: 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
+Copyright: bluss
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/serde/* debian/rust-vendor/serde_core/*
- debian/rust-vendor/serde_derive/* debian/rust-vendor/serde_json/*
+ debian/rust-vendor/serde_derive/*
 Copyright: Erick Tryzelaar <erick.tryzelaar@gmail.com>
            David Tolnay <dtolnay@gmail.com>
+License: Apache-2.0 OR MIT
+
+Files: debian/rust-vendor/serde_json/*
+Copyright: serde_json contributors
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/serde_with/*
@@ -760,7 +693,8 @@ Copyright: Steven Allen <steven@stebalien.com>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/terminal_size/*
-Copyright: Andrew Chin <achin@eminence32.net>
+Copyright: 2015 The terminal-size Developers
+           Andrew Chin <achin@eminence32.net>
 License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/thousands/*
@@ -838,12 +772,6 @@ Copyright: 2017, 2020 Frommi
            2013-2014 RAD Game Tools and Valve Software
            2010-2014 Rich Geldreich and Tenacious Software LLC
            2017-2024 oyvindln
-           Rich Geldreich richgel99@gmail.com
-License: Apache-2.0 OR MIT OR Zlib
-
-Files: debian/rust-vendor/miniz_oxide-0.8.9/*
-Copyright: Frommi <daniil.liferenko@gmail.com>
-           oyvindln <oyvindln@users.noreply.github.com>
            Rich Geldreich richgel99@gmail.com
 License: Apache-2.0 OR MIT OR Zlib
 
@@ -947,13 +875,6 @@ Files: debian/rust-vendor/slab/*
 Copyright: Carl Lerche <me@carllerche.com>
 License: MIT
 
-Files: debian/rust-vendor/spin/*
-Copyright: 2014 Mathijs van de Nes
-           2014 The Rust Project Developers
-           John Ericson <git@JohnEricson.me>
-           Joshua Barretto <joshua.s.barretto@gmail.com>
-License: MIT
-
 Files: debian/rust-vendor/strsim/*
 Copyright: 2018 Akash Kurdekar
            2015 Danny Guo
@@ -1006,13 +927,13 @@ Copyright: Zeeshan Ali Khan <zeeshanak@gnome.org>
            turbocooler <turbocooler@cocaine.ninja>
 License: MIT
 
-Files: debian/rust-vendor/aho-corasick/* debian/rust-vendor/byteorder/*
- debian/rust-vendor/jiff/* debian/rust-vendor/jiff-core/*
-Copyright: 2015 Andrew Gallant
+Files: debian/rust-vendor/aho-corasick/* debian/rust-vendor/jiff-static/*
+Copyright: Andrew Gallant <jamslam@gmail.com>
 License: MIT OR Unlicense
 
-Files: debian/rust-vendor/jiff-static/*
-Copyright: Andrew Gallant <jamslam@gmail.com>
+Files: debian/rust-vendor/byteorder/* debian/rust-vendor/jiff/*
+ debian/rust-vendor/jiff-core/*
+Copyright: 2015 Andrew Gallant
 License: MIT OR Unlicense
 
 Files: debian/rust-vendor/memchr/*
@@ -1032,10 +953,6 @@ Files: debian/rust-vendor/option-ext/*
 Copyright: Simon Ochsenreither <simon@ochsenreither.de>
 License: MPL-2.0
 
-Files: debian/rust-vendor/zlib-rs/*
-Copyright: zlib-rs contributors
-License: Zlib
-
 Files: debian/rust-vendor/zstd-sys/src/bindings_*
  debian/rust-vendor/zstd-sys/LICENSE.BSD-3-Clause
 Copyright: Meta Platforms, Inc. and affiliates
@@ -1047,17 +964,9 @@ Files: debian/rust-vendor/vfio_user/examples/gpio/pci.rs
 Copyright: 2017-2018 The ChromiumOS Authors
 License: BSD-3-Clause
 
-Files: debian/rust-vendor/regex-syntax/src/unicode_tables/LICENSE-UNICODE
-Copyright: 1991-2018 Unicode, Inc.
-License: Unicode-DFS-2016
-
 Files: debian/rust-vendor/unicode-ident/LICENSE-UNICODE
 Copyright: 1991-2023 Unicode, Inc.
 License: Unicode-3.0
-
-Files: debian/rust-vendor/spin/src/barrier.rs
-Copyright: 2014 The Rust Project Developers
-License: Apache-2.0 OR MIT
 
 Files: debian/rust-vendor/virtio-queue/benches/main.rs
  debian/rust-vendor/virtio-queue/benches/queue/mod.rs
@@ -1616,41 +1525,6 @@ License: Unicode-3.0
  not be used in advertising or otherwise to promote the sale, use or other
  dealings in these Data Files or Software without prior written
  authorization of the copyright holder.
-
-License: Unicode-DFS-2016
- UNICODE, INC. LICENSE AGREEMENT - DATA FILES AND SOFTWARE
- .
- Distributed under the Terms of Use in
- http://www.unicode.org/copyright.html.
- .
- Permission is hereby granted, free of charge, to any person obtaining
- a copy of the Unicode data files and any associated documentation
- (the "Data Files") or Unicode software and any associated
- documentation (the "Software") to deal in the Data Files or Software
- without restriction, including without limitation the rights to use,
- copy, modify, merge, publish, distribute, and/or sell copies of
- the Data Files or Software, and to permit persons to whom the Data
- Files or Software are furnished to do so, provided that either
- (a) this copyright and permission notice appear with all copies
- of the Data Files or Software, or
- (b) this copyright and permission notice appear in associated
- Documentation.
- .
- THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
- ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
- WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- NONINFRINGEMENT OF THIRD PARTY RIGHTS.
- IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
- NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR
- CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
- OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
- OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE
- OR PERFORMANCE OF THE DATA FILES OR SOFTWARE.
- .
- Except as contained in this notice, the name of a copyright holder
- shall not be used in advertising or otherwise to promote the sale,
- use or other dealings in these Data Files or Software without prior
- written authorization of the copyright holder.
 
 License: Unlicense
  This is free and unencumbered software released into the public domain.
